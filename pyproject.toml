@@ -1,0 +1,9 @@
+[project]
+name = "energy-drought-hydro"
+version = "0.1.0"
+description = "Hydropower in European residual-load events (ENTSO-E 2015-2025), panel for the energy drought perspective"
+requires-python = ">=3.12"
+dependencies = ["pandas", "pyarrow", "matplotlib"]
+
+[tool.uv]
+package = false

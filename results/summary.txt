@@ -1,0 +1,43 @@
+Valid days: 3888 of 3982; worst country-year coverage:
+country
+BG    0.915
+GR    0.915
+SI    0.915
+SK    0.915
+LV    0.919
+Reservoir areas (16): AT, BG, CH, ES, FI, FR, HR, IT, LT, LV, ME, NO, PT, RO, SE, SI
+
+33 events, 392 event days, 100% start Oct-Mar
+
+Mean daily power [GW]:
+              event days  other Oct-Mar days  diff
+rl                 315.5               265.5  50.0
+load               367.3               329.0  38.3
+wind                45.0                53.0  -8.0
+solar                6.8                10.5  -3.7
+hydro_disp          44.4                36.3   8.2
+hydro_ror           20.4                19.9   0.5
+hydro_ps_net         2.0                 0.5   1.5
+nuclear             91.9                84.1   7.7
+fossil             128.5                99.3  29.2
+
+Dispatchable hydro share of RL: events 14.1%, other Oct-Mar 13.7%
+Share of the RL increase (event - other) covered by dispatchable hydro: 16.4%, by fossil: 58.4%, by nuclear: 15.4%
+Event days: hydro_disp max day 61.3 GW
+Spearman(reservoir anomaly at start, event hydro_disp) = 0.39, (.., hydro share) = 0.71, n = 33
+
+Annual energy [TWh] (valid days only):
+      hydro_disp  hydro_ror  nuclear      rl  n_days
+hour                                                
+2015       280.0      158.0    698.0  2235.0     339
+2016       292.0      173.0    695.0  2275.0     338
+2017       287.0      165.0    733.0  2395.0     360
+2018       313.0      185.0    743.0  2408.0     361
+2019       288.0      179.0    750.0  2326.0     362
+2020       324.0      192.0    668.0  2172.0     363
+2021       322.0      188.0    709.0  2277.0     361
+2022       264.0      160.0    589.0  2078.0     356
+2023       293.0      200.0    611.0  1960.0     364
+2024       309.0      220.0    631.0  1916.0     360
+2025       270.0      173.0    558.0  1689.0     324
+Reservoir storage, 2022 mean anomaly: -10.1 TWh (mean level 103 TWh)
