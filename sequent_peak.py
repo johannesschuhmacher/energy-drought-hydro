@@ -26,8 +26,13 @@ Method (Kittel & Schill 2024, Environ. Res.: Energy 1, 035007, eqs. 7-8)
 - Hydro variants: none; normal = mean of the 30 TYNDP samples per day; dry = the sample
   with the lowest annual inflow of the region (for Europe and for the sum of national
   islands: the sample with the lowest European total). The same day-of-year profile is
-  used in every weather year. A weather-year-consistent inflow (E9) would replace
-  `expand_doy` by a date-indexed daily series; nothing else changes.
+  used in every weather year.
+- Stress test: normal x 0.9 / 0.8 / 0.7 (all natural inflow scaled before the turbine cap).
+- E9 (system year 2040 only, preliminary): weather-year-consistent ERA5 inflow per node and
+  type (1 June 1945 - 31 May 2025, scaled to the TYNDP 2026 mean) instead of the day-of-year
+  profile, and its climatology (mean hydrological year in every year) as reference. E9
+  varies about 1.45 times too much from year to year against ENTSO-E; whether to damp this
+  is still open. 2025/26 has no E9 inflow and is left out for these variants.
 - Space: Europe as copper plate (sum over 33 countries before the SPA) and every
   country as an island without trade; the sum of the national needs is the island case.
 - Firm capacity: grid for Europe; named levels for all regions:
@@ -61,6 +66,12 @@ RUN = "era5__tyndp2026-ntplus{sy}__europe33__1945-2026__20261118"
 INFLOWS = Path(r"C:\Users\js2644\Documents\open-tyndp-research\data\tyndp_2026\archive"
                r"\2026-08-21\Hydro-Inflow\Hydro Inflows")
 CAPACITIES = RES / "tyndp2026_capacities.csv"
+E9_DIR = Path(r"\\os.lsdf.kit.edu\iip-projects\energy\climateData\hydro\era5_hydro")
+E9_SYSTEM_YEAR = 2040
+E9_FILES = {"e9": "era5_hydro_inflow_2040.parquet",
+            "e9_clim": "era5_hydro_inflow_2040_climatology.parquet"}
+INFLOW_FACTORS = {"normal_90": 0.9, "normal_80": 0.8, "normal_70": 0.7}   # stress test
+SEVERE_WINTERS = ["1958/59", "1962/63", "1963/64", "1965/66", "1984/85", "1996/97"]
 
 SYSTEM_YEARS = [2030, 2040, 2050]
 COUNTRIES = ["AL", "AT", "BA", "BE", "BG", "CH", "CZ", "DE", "DK", "EE", "ES", "FI", "FR",
@@ -130,15 +141,40 @@ def read_inflow_days(path):
     return np.repeat(ws.to_numpy() / 7.0, 7, axis=0)[:365]
 
 
-def load_inflows(sy, cap):
-    """Daily hydro supply per country and sample [MW]: ROR (capped) and storage inflow.
-
-    Returns two arrays (samples, 365 days, countries). Node/type pairs without turbine
-    capacity (e.g. NON1/NOS1 open loop, SI00 reservoir) have no usable inflow."""
-    turbine = cap.set_index(["node", "group"]).p_nom_mw
-    ror = sto = None
+def tyndp_inflow_series(sy):
+    """(node, type, daily MWh (365 days, samples)) from the TYNDP 2026 inflow CSVs."""
     for path in sorted((INFLOWS / str(sy)).glob("*.csv")):
         node, _, _, code, _ = path.stem.split("_")
+        yield node, code, read_inflow_days(path)
+
+
+def e9_inflow_series(name):
+    """(node, type, daily MWh (calendar days from 1 June 1945, 1)) from an E9 table.
+
+    The table has 365-day years with 29 February added to 28 February; both days get half."""
+    d = pd.read_parquet(E9_DIR / E9_FILES[name])
+    days = pd.date_range(d.index[0], d.index[-1], freq="D")
+    leap = days[(days.month == 2) & (days.day == 29)]
+    prev = leap.shift(-1, freq="D")
+    d = d.reindex(days)
+    d.loc[prev] /= 2.0
+    d.loc[leap] = d.loc[prev].to_numpy()
+    assert d.notna().all().all()
+    for c in d.columns:
+        node, code = c.split("|")
+        yield node, code, d[[c]].to_numpy()
+
+
+def load_inflows(series, cap, factor=1.0):
+    """Daily hydro supply per country and sample [MW]: ROR (capped) and storage inflow.
+
+    series: (node, type, daily MWh (days, samples)); factor scales the natural inflow before
+    the turbine cap (stress test). Returns two arrays (samples, days, countries). Node/type
+    pairs without turbine capacity (e.g. NON1/NOS1 open loop, SI00 reservoir) have no usable
+    inflow."""
+    turbine = cap.set_index(["node", "group"]).p_nom_mw
+    ror = sto = None
+    for node, code, mwh in series:
         node = "GB" + node[2:] if node.startswith("UK") else node
         country = node[:2]
         if country not in COUNTRIES or code not in TURBINE_GROUP:
@@ -146,10 +182,9 @@ def load_inflows(sy, cap):
         p_turb = turbine.get((node, TURBINE_GROUP[code]), 0.0)
         if p_turb <= 0:
             continue
-        mw = read_inflow_days(path) / 24.0           # (365, samples) MW
+        mw = factor * mwh / 24.0                     # (days, samples) MW
         if ror is None:
-            n_ws = mw.shape[1]
-            ror = np.zeros((n_ws, 365, len(COUNTRIES)))
+            ror = np.zeros((mw.shape[1], mw.shape[0], len(COUNTRIES)))
             sto = np.zeros_like(ror)
         j = COUNTRIES.index(country)
         if code in ROR_TYPES:
@@ -166,13 +201,32 @@ def expand_doy(index, daily):
     return daily[doy - leap.astype(int)]
 
 
-def hydro_variants(ror, sto, region_cols):
+def to_hourly(index, daily):
+    """Daily values -> hourly: 365 values are a day-of-year profile, longer arrays an E9
+    series on the calendar from 1 June 1945 (NaN after its last day)."""
+    if len(daily) == 365:
+        return expand_doy(index, daily)
+    pos = (index.normalize() - pd.Timestamp("1945-06-01")).days.to_numpy()
+    out = np.full(len(index), np.nan)
+    ok = pos < len(daily)
+    out[ok] = daily[pos[ok]]
+    return out
+
+
+def hydro_variants(sets, region_cols):
     """Daily (ror, sto) [MW] per variant for one region (sum of the given country columns),
-    and the index of the dry sample."""
-    r, s = ror[:, :, region_cols].sum(axis=2), sto[:, :, region_cols].sum(axis=2)
+    and the index of the dry sample.
+
+    sets: name -> (ror, sto) arrays (samples, days, countries). "tyndp" gives none, dry and
+    normal; every other set (stress test, E9) gives its sample mean (E9 has one sample)."""
+    agg = {k: (ror[:, :, region_cols].sum(axis=2), sto[:, :, region_cols].sum(axis=2))
+           for k, (ror, sto) in sets.items()}
+    r, s = agg.pop("tyndp")
     dry = int(np.argmin((r + s).sum(axis=1)))
-    return {"none": (np.zeros(365), np.zeros(365)), "dry": (r[dry], s[dry]),
-            "normal": (r.mean(axis=0), s.mean(axis=0))}, dry
+    var = {"none": (np.zeros(365), np.zeros(365)), "dry": (r[dry], s[dry]),
+           "normal": (r.mean(axis=0), s.mean(axis=0))}
+    var.update({k: (r.mean(axis=0), s.mean(axis=0)) for k, (r, s) in agg.items()})
+    return var, dry
 
 
 # ---------------------------------------------------------------- sequent peak
@@ -268,7 +322,11 @@ def run_system_year(sy):
     idx = rl.index
     cap = load_capacities(sy)
     firm = firm_levels(cap)
-    ror, sto = load_inflows(sy, cap)
+    sets = {"tyndp": load_inflows(tyndp_inflow_series(sy), cap)}
+    sets.update({k: load_inflows(tyndp_inflow_series(sy), cap, f)
+                 for k, f in INFLOW_FACTORS.items()})
+    if sy == E9_SYSTEM_YEAR:
+        sets.update({k: load_inflows(e9_inflow_series(k), cap) for k in E9_FILES})
     years = list(HYDRO_YEARS)
     year_start = np.r_[[idx.get_loc(pd.Timestamp(f"{y}-06-01")) for y in years], len(idx)]
     labels = [f"{y}/{(y + 1) % 100:02d}" for y in years]
@@ -277,20 +335,21 @@ def run_system_year(sy):
 
     # Europe as copper plate: aggregate before the SPA
     eu_cols = list(range(len(COUNTRIES)))
-    var, dry_eu = hydro_variants(ror, sto, eu_cols)
+    var, dry_eu = hydro_variants(sets, eu_cols)
+    names = list(var)
     net, infl = [], []
-    for h in HYDRO_VARIANTS:
+    for h in names:
         r, s = var[h]
-        net.append(rl.sum(axis=1).to_numpy() - expand_doy(idx, r))
-        infl.append(expand_doy(idx, s))
+        net.append(rl.sum(axis=1).to_numpy() - to_hourly(idx, r))
+        infl.append(to_hourly(idx, s))
     net, infl = np.column_stack(net), np.column_stack(infl)
     levels = {"grid": FIRM_GRID_GW * 1e3}
     levels.update({k: [firm[k].sum()] for k in ["none", "biomass", "tyndp"]})
-    series = pd.DataFrame([(h, e, lv, f) for h in HYDRO_VARIANTS for e in EFF_LDS
+    series = pd.DataFrame([(h, e, lv, f) for h in names for e in EFF_LDS
                            for lv, fs in levels.items() for f in fs],
                           columns=["hydro", "eff_lds", "firm_level", "firm_mw"])
     series = series[~((series.firm_level == "none"))]  # identical to grid point 0
-    col = series.hydro.map(HYDRO_VARIANTS.index).to_numpy()
+    col = series.hydro.map(names.index).to_numpy()
     store = np.where(series.hydro.eq("none"), 0.0, storage_twh.sum())
     eu = []
     for carry in (False, True):
@@ -298,18 +357,18 @@ def run_system_year(sy):
                            year_start, carry_over=carry)
         eu.append(to_frame(res, series.assign(carry_over=carry), idx, labels, store))
     eu = pd.concat(eu).assign(system_year=sy, region="EU")
+    eu = eu[eu.d_max_gw.notna()]          # E9 years without inflow (2025/26) give NaN
     eu["firm_gw"] = eu.pop("firm_mw") / 1e3
     eu = pd.concat([eu, eu[eu.firm_level.eq("grid") & eu.firm_gw.eq(0)].assign(firm_level="none")])
 
     # countries as islands
     net, infl, meta = [], [], []
     for j, c in enumerate(COUNTRIES):
-        own, dry_c = hydro_variants(ror, sto, [j])
-        cvar = {"none": own["none"], "dry": own["dry"], "normal": own["normal"],
-                "dry_eu": (ror[dry_eu, :, j], sto[dry_eu, :, j])}
+        cvar, _ = hydro_variants(sets, [j])
+        cvar["dry_eu"] = (sets["tyndp"][0][dry_eu, :, j], sets["tyndp"][1][dry_eu, :, j])
         for h, (r, s) in cvar.items():
-            net.append(rl[c].to_numpy() - expand_doy(idx, r))
-            infl.append(expand_doy(idx, s))
+            net.append(rl[c].to_numpy() - to_hourly(idx, r))
+            infl.append(to_hourly(idx, s))
             meta.append((c, h))
     net, infl = np.column_stack(net), np.column_stack(infl)
     series = pd.DataFrame([(i, c, h, e, lv, firm.at[c, lv]) for i, (c, h) in enumerate(meta)
@@ -323,10 +382,11 @@ def run_system_year(sy):
         co.append(to_frame(res, series.drop(columns="col").assign(carry_over=carry), idx,
                            labels, store))
     co = pd.concat(co).assign(system_year=sy)
+    co = co[co.d_max_gw.notna()]
     co["firm_gw"] = co.pop("firm_mw") / 1e3
 
     # islands: sum of national needs per year (dry = European driest sample for all)
-    isl = co[co.hydro.isin(["none", "dry_eu", "normal"])].copy()
+    isl = co[co.hydro.ne("dry")].copy()
     isl["hydro"] = isl.hydro.replace({"dry_eu": "dry"})
     isl = (isl.groupby(["system_year", "hydro", "eff_lds", "firm_level", "carry_over",
                         "hydro_year"])
@@ -336,7 +396,11 @@ def run_system_year(sy):
            .reset_index().assign(region="islands", start=pd.NaT, peak=pd.NaT,
                                  duration_days=np.nan))
     info = {"dry_sample_eu": dry_eu, "storage_twh": storage_twh, "firm": firm,
-            "inflow_twh": {h: (var[h][0] + var[h][1]).sum() * 24 / 1e6 for h in HYDRO_VARIANTS}}
+            "inflow_twh": {h: (var[h][0] + var[h][1]).mean() * 8760 / 1e6 for h in names}}
+    if sy == E9_SYSTEM_YEAR:   # daily European E9 inflow [MW] for the winter analysis
+        info["e9_daily"] = pd.DataFrame(
+            {k: var[k][0] + var[k][1] for k in E9_FILES},
+            index=pd.date_range("1945-06-01", periods=len(var["e9"][0]), freq="D"))
     return eu, co, isl, info
 
 
@@ -350,9 +414,8 @@ def entsoe_check():
     d = d.asfreq("D").interpolate(limit_area="inside")  # 41 gaps of 1-11 days
     d = d.loc["2015-06-01":"2025-05-31"]
     cap = load_capacities(2030)
-    ror, sto = load_inflows(2030, cap)
     cols = [COUNTRIES.index(c) for c in ENTSOE_PANEL]
-    var, _ = hydro_variants(ror, sto, cols)
+    var, _ = hydro_variants({"tyndp": load_inflows(tyndp_inflow_series(2030), cap)}, cols)
     doy = expand_doy(d.index, np.arange(365))
     net = {"observed": d.rl - d.hydro_ror - d.hydro_reservoir - d.hydro_ps_net,
            "inflow": d.rl - var["normal"][0][doy] / 1e3, "none": d.rl}
@@ -379,7 +442,104 @@ def entsoe_check():
     return out, energy
 
 
+def e9_winters(yearly, daily):
+    """Per hydrological year, system 2040, TYNDP fleet, SPA (eff 1): storage need without
+    hydro (severity of the wind/PV/cold deficit), with E9 inflow and with its climatology,
+    and the E9 inflow anomaly against the climatology [%] (year, June-November,
+    December-February, June-February)."""
+    y = yearly[(yearly.system_year == E9_SYSTEM_YEAR) & (yearly.eff_lds == 1.0)
+               & (yearly.firm_level == "tyndp")
+               & yearly.hydro.isin(["none", "normal", "e9_clim", "e9"])]
+    k = y.pivot_table(index="hydro_year", columns=["region", "hydro"], values="k_max_twh")
+    k.columns = [f"k_{h}_{'eu' if r == 'EU' else 'islands'}_twh" for r, h in k.columns]
+    out = k.dropna().copy()
+    for r in ["eu", "islands"]:
+        out[f"dk_e9_{r}_twh"] = out[f"k_e9_{r}_twh"] - out[f"k_e9_clim_{r}_twh"]
+    out["rank_none_eu"] = out.k_none_eu_twh.rank(ascending=False).astype(int)
+
+    hy = daily.index.year - (daily.index.month < 6)
+    label = [f"{v}/{(v + 1) % 100:02d}" for v in hy]
+    m = daily.index.month
+    twh = daily * 24 / 1e6
+    for name, months in [("year", range(1, 13)), ("jun_nov", range(6, 12)),
+                         ("dec_feb", [12, 1, 2]), ("jun_feb", [6, 7, 8, 9, 10, 11, 12, 1, 2])]:
+        s = twh[m.isin(months)].groupby(np.array(label)[m.isin(months)]).sum()
+        out[f"inflow_{name}_pct"] = (100 * (s.e9 / s.e9_clim - 1)).reindex(out.index)
+    out["inflow_e9_twh"] = twh.groupby(label).sum().e9.reindex(out.index)
+    return out.reset_index()
+
+
 # ---------------------------------------------------------------- figures
+def figure_stress(table):
+    """Storage need vs inflow factor (TYNDP fleet, SPA), with E9 2040 at factor 1."""
+    factor = {"none": 0.0, "normal_70": 0.7, "normal_80": 0.8, "normal_90": 0.9, "normal": 1.0}
+    t = table[(table.eff_lds == 1.0) & (table.firm_level == "tyndp")]
+    shade = {2030: "#9ec5f0", 2040: "#2a78d6", 2050: "#0d3f80"}
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9))
+    for ax, region in zip(axes, ["EU", "islands"]):
+        for sy in SYSTEM_YEARS:
+            s = t[(t.system_year == sy) & (t.region == region) & t.hydro.isin(list(factor))]
+            s = s.assign(f=s.hydro.map(factor)).sort_values("f")
+            ax.plot(s.f, s.k_max_twh, "-o", color=shade[sy], lw=1.6, ms=4, label=f"System {sy}")
+            if sy == E9_SYSTEM_YEAR:
+                for h, mk, lab in (("e9", "D", "E9 2040 (vorläufig)"),
+                                   ("e9_clim", "s", "E9-Klimamittel 2040")):
+                    r = t[(t.system_year == sy) & (t.region == region) & (t.hydro == h)]
+                    ax.plot([1.04], r.k_max_twh, mk, color="#eb6834" if h == "e9" else "#1baf7a",
+                            ms=5, label=lab)
+        store = t[(t.region == region) & (t.hydro == "normal")].hydro_storage_twh.mean()
+        ax.axhline(store, color="#8a8985", lw=0.8, ls="--")
+        ax.text(0.01, store, " vorhandene Wasserspeicher", fontsize=6, va="bottom",
+                color="#52514e")
+        ax.set_xticks([0, 0.7, 0.8, 0.9, 1.0], ["ohne", "0,7", "0,8", "0,9", "1,0"])
+        ax.set_xlabel("Zufluss als Anteil des Mittels der TYNDP-Stichproben")
+        ax.set_ylim(0, None)
+        ax.grid(axis="y", lw=0.3, color="#d9d8d4")
+        ax.set_title("Europa als Kupferplatte" if region == "EU" else "Länder als Inseln (Summe)")
+    axes[0].set_ylabel("Speicherbedarf [TWh], schlechtestes Jahr")
+    axes[0].legend(*axes[1].get_legend_handles_labels(), frameon=False, fontsize=6.5,
+                   loc="upper right", bbox_to_anchor=(1.0, 0.93))
+    fig.text(0.01, 0.01, "Gesicherte Leistung: TYNDP-Park; SPA ohne Verluste; "
+             "Wetterjahre 1945/46–2025/26 (E9: bis 2024/25).", fontsize=6)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    for ext in ("png", "pdf"):
+        fig.savefig(FIG / f"f2_inflow_stress.{ext}", dpi=200)
+    plt.close(fig)
+
+
+def figure_e9_winters(win):
+    """Severity of the winter (storage need without hydro) and E9 effect vs inflow anomaly."""
+    fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.9), sharex=True)
+    sev = win.hydro_year.isin(SEVERE_WINTERS)
+    offset = {"1996/97": (-30, -9)}
+    for ax, col, title in (
+            (axes[0], "k_none_eu_twh", "Bedarf ohne Wasserkraft\n(Schwere des Winters), Kupferplatte"),
+            (axes[1], "dk_e9_eu_twh", "E9 minus E9-Klimamittel,\nKupferplatte"),
+            (axes[2], "dk_e9_islands_twh", "E9 minus E9-Klimamittel,\nInseln (Summe)")):
+        ax.scatter(win.inflow_jun_feb_pct[~sev], win[col][~sev], s=9, color="#8a8985",
+                   edgecolor="white", lw=0.4)
+        ax.scatter(win.inflow_jun_feb_pct[sev], win[col][sev], s=20, color="#eb6834",
+                   edgecolor="white", lw=0.4)
+        for r in win[sev].itertuples():
+            ax.annotate(r.hydro_year, (r.inflow_jun_feb_pct, getattr(r, col)), fontsize=5.5,
+                        xytext=offset.get(r.hydro_year, (3, 2)), textcoords="offset points")
+        ax.axvline(0, color="#d9d8d4", lw=0.6)
+        ax.set_title(title, fontsize=7)
+        ax.grid(axis="y", lw=0.3, color="#d9d8d4")
+    for ax in axes[1:]:
+        ax.axhline(0, color="#d9d8d4", lw=0.6)
+    axes[0].set_ylabel("Speicherbedarf [TWh]")
+    axes[1].set_xlabel("E9-Zufluss Juni–Februar, Abweichung vom Klimamittel [%]")
+    fig.text(0.01, 0.01, "System 2040, TYNDP-Park, SPA; je Punkt ein hydrologisches Jahr "
+             "1945/46–2024/25; orange: schwere Winter des Detector-Katalogs.\n"
+             "E9 vorläufig (Jahresschwankung nicht gestaucht).", fontsize=6)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    for ext in ("png", "pdf"):
+        fig.savefig(FIG / f"f2_e9_winters.{ext}", dpi=200)
+    plt.close(fig)
+
+
+
 def figure_curve(curve, marks):
     fig, axes = plt.subplots(2, 3, figsize=(7.2, 4.6), sharex=True, sharey="row")
     for i, eff in enumerate(EFF_LDS):
@@ -524,15 +684,32 @@ def main():
     figure_curve(curve, marks)
     figure_bars(table)
     figure_entsoe(check)
+    figure_stress(table)
+    win = e9_winters(yearly, infos[E9_SYSTEM_YEAR]["e9_daily"])
+    win.to_csv(RES / "f2_e9_winters.csv", index=False, float_format="%.2f")
+    figure_e9_winters(win)
 
     lines = ["F2 sequent peak: storage need [TWh] (written by sequent_peak.py)", ""]
     for sy in SYSTEM_YEARS:
         i = infos[sy]
         lines.append(f"System {sy}: firm none/biomass/tyndp = "
                      + " / ".join(f"{i['firm'][lv].sum() / 1e3:.0f}" for lv in ["none", "biomass", "tyndp"])
-                     + " GW; hydro storage " f"{i['storage_twh'].sum():.0f} TWh; inflow normal "
-                     f"{i['inflow_twh']['normal']:.0f}, dry {i['inflow_twh']['dry']:.0f} TWh/a "
-                     f"(dry sample index {i['dry_sample_eu']})")
+                     + " GW; hydro storage " f"{i['storage_twh'].sum():.0f} TWh; inflow [TWh/a] "
+                     + ", ".join(f"{h} {v:.0f}" for h, v in i["inflow_twh"].items() if h != "none")
+                     + f" (dry sample index {i['dry_sample_eu']})")
+    # stress test: smallest firm capacity on the grid that keeps the copper-plate need
+    # within the existing hydro storage (balanced cases only)
+    ok = curve[curve.balanced & (curve.k_max_twh <= curve.system_year.map(
+        {sy: infos[sy]["storage_twh"].sum() for sy in SYSTEM_YEARS}))]
+    need = (ok[ok.hydro.ne("none")].groupby(["system_year", "eff_lds", "hydro"]).firm_gw.min()
+            .unstack("hydro"))
+    lines += ["", "Firm capacity [GW] needed so that K_max <= existing hydro storage "
+              "(copper plate, balanced):", need.to_string()]
+    w = win[["k_none_eu_twh", "inflow_year_pct", "inflow_jun_feb_pct", "dk_e9_eu_twh"]]
+    lines += ["", "E9 2040 winters: Spearman correlation",
+              w.corr(method="spearman").round(2).to_string(), "",
+              win[win.hydro_year.isin(SEVERE_WINTERS) | (win.rank_none_eu <= 10)]
+              .sort_values("rank_none_eu").round(1).to_string(index=False)]
     cols = ["system_year", "region", "hydro", "eff_lds", "firm_level", "firm_gw", "k_median_twh",
             "k_max_twh", "k_net_max_twh", "worst_year", "duration_days", "krs_k_median_twh",
             "krs_k_max_twh", "krs_worst_year", "d_max_gw", "balanced"]
