@@ -82,7 +82,7 @@ Es gibt nur experimentelle Bausteine, die im normalen Lauf nicht laufen
 
 ### 1.3 Dispatch-Modell: welches gemeint ist
 
-Gemeint ist das PyPSA-Modell in **`C:\Users\js2644\Documents\open-tyndp-research`**,
+Gemeint ist das PyPSA-Modell in **`D:\js2644\code\open-tyndp-research`**,
 Branch `research/dispatch-fixes-20261109` (c878428d, nur lokal; eigenes GitLab-Repo).
 Belege: Projektstand des Detector-Projekts (Abschnitt „Code und Daten“: „Dispatch:
 `Documents/open-tyndp-research`“) und der Bericht zur Dispatch-Fallprüfung (siehe Quellen).
@@ -132,7 +132,7 @@ Pumpspeicher) zu Tagesreihen zusammenfassen, linearen Trend der Jahressummen ent
 Verzögerung und Jahresgang gegen die TYNDP-2024-Zuflüsse 1982–2007 kalibrieren (Prüfung
 2008–2017), Niveau auf das Mittel der 30 TYNDP-2026-Stichproben je Systemjahr skalieren.
 
-**Code:** Repo-Worktree `C:\Users\js2644\Documents\open-tyndp-research-era5-hydro`,
+**Code:** Repo-Worktree `D:\js2644\code\worktrees\open-tyndp-research\era5-hydro`,
 Branch `research/era5-hydro` (auf GitLab):
 
 - `b776001d` (21.10.): `scripts/build_research_era5_hydro.py` (Stufen `basins`, `runoff`,
@@ -395,11 +395,11 @@ Dezember 2026.
   `Projektstand.md` (Stand 17.11.), `Projektstand_archiv_bis_2026-11-11.md`,
   `konsolidierung_2026-10-16\Konsolidierung.md`, `era5_hydro_2026-10-21\Bericht.md`
   (E9-Planung), `dispatch_fallpruefung_2026-10-21\Bericht.md` (§7.7–7.10).
-- Dispatch: `C:\Users\js2644\Documents\open-tyndp-research` (`research/dispatch-fixes-20261109`,
+- Dispatch: `D:\js2644\code\open-tyndp-research` (`research/dispatch-fixes-20261109`,
   c878428d): `scripts\run_research_dispatch.py`, `scripts\build_research_hydro.py`,
   `docs\research_reference.md`, `config\config.research-dispatch.yaml`,
   `config\config.research-grid2040-ac127-daily.yaml`.
-- E9-Code: `C:\Users\js2644\Documents\open-tyndp-research-era5-hydro`
+- E9-Code: `D:\js2644\code\worktrees\open-tyndp-research\era5-hydro`
   (`research/era5-hydro`, b776001d, 7b130b8e).
 - LSDF: `…\climateData\hydro\era5_hydro\` (E9-Zwischenprodukte),
   `…\climateData\reanalysis\NetCDF\era5\surface\` (ERA5),
