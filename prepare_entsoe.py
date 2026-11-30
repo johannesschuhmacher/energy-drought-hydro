@@ -6,11 +6,15 @@ Expected layout (monthly files as downloaded from the File Library, tab-separate
   data/raw/AggregatedFillingRateOfWaterReservoirsAndHydroStoragePlants/*.csv [16.1.D]
 
 Outputs
-  data/entsoe_hourly.csv.gz  hourly means [MW] per country, 2015-2025
+  data/entsoe_hourly.csv.gz  hourly means [MW] per country, January 2015 to May 2026
   data/entsoe_reservoir.csv  weekly stored energy in hydro reservoirs [MWh] per area
 
 Only country-level areas are used (AreaTypeCode contains "CTY"), so bidding zones and
 control areas are not double counted. Sub-hourly values are averaged to hourly means.
+Great Britain is reported as "UK" from 2025 on; the code is kept as reported.
+
+If the reservoir folder is absent, data/entsoe_reservoir.csv is left as it is (the
+hourly file can be rebuilt on its own, e.g. to add new months).
 """
 from pathlib import Path
 
@@ -18,7 +22,9 @@ import pandas as pd
 
 RAW = Path(__file__).parent / "data" / "raw"
 OUT = Path(__file__).parent / "data"
-START, END = pd.Timestamp("2015-01-01", tz="UTC"), pd.Timestamp("2026-01-01", tz="UTC")
+# end of the last complete month in the File Library download used (files of 4 June 2026)
+START, END = pd.Timestamp("2015-01-01", tz="UTC"), pd.Timestamp("2026-06-01", tz="UTC")
+RES_PRODUCT = "AggregatedFillingRateOfWaterReservoirsAndHydroStoragePlants"
 
 GEN_TYPES = {  # output column -> ENTSO-E ProductionType
     "wind_onshore": ["Wind Onshore"],
@@ -78,7 +84,7 @@ def hourly_load():
 
 
 def reservoir():
-    df = read_monthly("AggregatedFillingRateOfWaterReservoirsAndHydroStoragePlants",
+    df = read_monthly(RES_PRODUCT,
                       ["Year", "Week", "AreaMapCode", "StoredEnergy[MWh]"])
     df = df.sort_values("UpdateTime(UTC)").drop_duplicates(["AreaMapCode", "Year", "Week"], keep="last")
     return (df.rename(columns={"AreaMapCode": "area", "Year": "year", "Week": "week",
@@ -90,7 +96,8 @@ def main():
     hourly = hourly_generation().join(hourly_load(), how="outer")
     hourly.index.names = ["hour", "country"]
     hourly.sort_index().reset_index().to_csv(OUT / "entsoe_hourly.csv.gz", index=False)
-    reservoir().to_csv(OUT / "entsoe_reservoir.csv", index=False)
+    if (RAW / RES_PRODUCT).exists():
+        reservoir().to_csv(OUT / "entsoe_reservoir.csv", index=False)
 
 
 if __name__ == "__main__":
