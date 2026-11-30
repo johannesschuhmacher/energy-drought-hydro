@@ -63,7 +63,7 @@ FIG = ROOT / "figures"
 DETECTOR = Path(r"\\os.lsdf.kit.edu\iip-projects\energy\climateData\capacity_factors"
                 r"\dunkelflaute-detector\reference\era5\1945-2026")
 RUN = "era5__tyndp2026-ntplus{sy}__europe33__1945-2026__20261118"
-INFLOWS = Path(r"C:\Users\js2644\Documents\open-tyndp-research\data\tyndp_2026\archive"
+INFLOWS = Path(r"D:\js2644\code\open-tyndp-research\data\tyndp_2026\archive"
                r"\2026-08-21\Hydro-Inflow\Hydro Inflows")
 CAPACITIES = RES / "tyndp2026_capacities.csv"
 E9_DIR = Path(r"\\os.lsdf.kit.edu\iip-projects\energy\climateData\hydro\era5_hydro")

@@ -472,7 +472,7 @@ Die Leistungen neu lesen (nur nötig, wenn sich die TYNDP-Daten ändern; braucht
 `open-tyndp-research`, dort wird nichts geschrieben):
 
 ```bash
-C:/Users/js2644/Documents/open-tyndp-research/.pixi/envs/open-tyndp/python.exe tyndp_capacities.py
+D:/js2644/code/open-tyndp-research/.pixi/envs/open-tyndp/python.exe tyndp_capacities.py
 ```
 
 ## Quellen

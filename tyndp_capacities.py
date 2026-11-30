@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pandas as pd
 
-TYNDP_REPO = Path(r"C:\Users\js2644\Documents\open-tyndp-research")
+TYNDP_REPO = Path(r"D:\js2644\code\open-tyndp-research")
 SOURCE = TYNDP_REPO / "data/tyndp_2026/archive/2026-08-21"
 KPI = TYNDP_REPO / "data/tyndp_2026/published/NT+_KPI_Dashboard.xlsx"
 OUT = Path(__file__).parent / "results" / "tyndp2026_capacities.csv"
