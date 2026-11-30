@@ -29,7 +29,7 @@ Sources of all numbers: `docs/empirie_erweiterung.md`, `results/summary.txt` (ob
    there is none even at −30 %. The grid, not the water, sets the limit.
 5. The risk lies in operation: myopic reservoir operation with a one-day horizon raises energy not
    served by 5–167 %; a three-day horizon removes most of it except in the long cold winter
-   1962/63 (+20 %).
+   1962/63 (+20 %). Myopic H2 storage roughly doubles the effect.
 
 ## 1 Introduction
 
@@ -87,11 +87,14 @@ Sources of all numbers: `docs/empirie_erweiterung.md`, `results/summary.txt` (ob
 - One-day horizon, only hydro myopic: +5 to +167 % energy not served; mainly NO and SE.
 - 72 + 72 h: ≤ 3.3 % in five of six winters; exception 1962/63 +20 %.
 - Myopic H2 storage roughly doubles the effect and deepens the peak.
-- Water values vs horizon (1996/97): matching water values remove ≈ 72 % of the extra energy not
-  served; the extra shortage hours come from the short horizon.
-- Running (30.11.2026, local): 1962/63 day with PF water values; week with only hydro myopic for
-  1962/63 and 1965/66. They test whether the split holds beyond 1996/97 and separate water from
-  H2 in the week runs.
+- Week horizon, only hydro myopic (local runs 30.11.2026): 1962/63 +36 % (about a quarter of the
+  week effect with all stores myopic; the rest is H2), 1965/66 +19 % (the whole week effect).
+  The effect is not monotonic in the horizon: a week can be worse than 72 + 72 h or a day.
+- Not for the paper: the 1996/97 split "≈ 72 % from water values". The same test for 1962/63 fails
+  (34 TWh energy not served): PF duals are zero for Norwegian reservoirs in June (spring flood), so
+  a myopic operator empties Norway in June. Duals of a PF run are no water values off the PF path;
+  better water values would need state-dependent water value curves. Mention as a limit.
+- Details: report §12 in open-tyndp-research.
 - Figure 4: from `fig2_f3_horizon.png` and `fig3_levels_1962.png`.
 
 ## 3 Discussion
@@ -100,7 +103,8 @@ Sources of all numbers: `docs/empirie_erweiterung.md`, `results/summary.txt` (ob
 - Implications for storage-need studies (hydro drought is secondary for energy, not for power or
   grid) and for adequacy assessments (perfect foresight hides an operational risk).
 - Limits: one 2040 system, six winters, NTC grid, E9 inflows (Alpine drought 2022 only −10 % vs
-  observed −18 %), rule curves as soft bounds.
+  observed −18 %), rule curves as soft bounds, water values taken from a climatological reference
+  run (not state-dependent).
 
 ## 4 Methods
 
@@ -118,7 +122,6 @@ Sources of all numbers: `docs/empirie_erweiterung.md`, `results/summary.txt` (ob
 
 ## Open before the first full draft
 
-- Results of the three running F3 runs.
 - Joule format check.
 - Figures in one style.
 - Citations only from the original papers in Zotero (literature comparison in
