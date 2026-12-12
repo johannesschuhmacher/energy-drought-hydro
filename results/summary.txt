@@ -1,30 +1,76 @@
-Valid days: 3888 of 3982; worst country-year coverage:
+Valid days: 3917 of 4013; worst country-year coverage:
 country
-BG    0.915
-GR    0.915
-SI    0.915
-SK    0.915
-LV    0.919
+LT    0.948
+IE    0.977
+SK    0.977
+SE    0.984
+RO    0.987
 Reservoir areas (16): AT, BG, CH, ES, FI, FR, HR, IT, LT, LV, ME, NO, PT, RO, SE, SI
 
 33 events, 392 event days, 100% start Oct-Mar
 
 Mean daily power [GW]:
               event days  other Oct-Mar days  diff
-rl                 315.5               265.5  50.0
-load               367.3               329.0  38.3
-wind                45.0                53.0  -8.0
+rl                 315.5               265.3  50.2
+load               367.3               329.1  38.2
+wind                45.0                53.3  -8.3
 solar                6.8                10.5  -3.7
-hydro_disp          44.4                36.3   8.2
-hydro_ror           20.4                19.9   0.5
-hydro_ps_net         2.0                 0.5   1.5
-nuclear             91.9                84.1   7.7
-fossil             128.5                99.3  29.2
+hydro_disp          44.4                36.3   8.1
+hydro_ror           20.4                20.0   0.5
+hydro_ps_net         2.0                 0.6   1.5
+nuclear             91.9                84.2   7.7
+fossil             128.4                99.2  29.2
 
 Dispatchable hydro share of RL: events 14.1%, other Oct-Mar 13.7%
-Share of the RL increase (event - other) covered by dispatchable hydro: 16.4%, by fossil: 58.4%, by nuclear: 15.4%
+Share of the RL increase (event - other) covered by dispatchable hydro: 16.2%, by fossil: 58.2%, by nuclear: 15.3%
 Event days: hydro_disp max day 61.3 GW
-Spearman(reservoir anomaly at start, event hydro_disp) = 0.39, (.., hydro share) = 0.71, n = 33
+Spearman(reservoir anomaly at start, event hydro_disp) = 0.39, (.., hydro share) = 0.71, n = 32 of 33 events (storage series starts Feb 2015)
+
+Robustness of the event definition (window x quantile; yearly vs. fixed detrended threshold):
+       threshold  window_d  quantile  n_events  event_days  start_oct_mar  winters_with_events  hydro_share_of_rl_increase  spearman_storage_vs_hydro_share  spearman_p
+          yearly         1      0.80        75         911          1.000                   12                       0.166                            0.562       0.000
+          yearly         1      0.90        56         412          1.000                   12                       0.156                            0.708       0.000
+          yearly         1      0.95        29         181          1.000                   12                       0.187                            0.692       0.000
+          yearly         3      0.80        80         786          1.000                   12                       0.169                            0.644       0.000
+          yearly         3      0.90        60         372          1.000                   12                       0.160                            0.731       0.000
+          yearly         3      0.95        32         164          1.000                   11                       0.187                            0.642       0.000
+          yearly         7      0.80        47         790          1.000                   12                       0.158                            0.675       0.000
+          yearly         7      0.90        33         392          1.000                   11                       0.162                            0.707       0.000
+          yearly         7      0.95        23         195          1.000                   11                       0.180                            0.660       0.001
+fixed, detrended         1      0.80        67         897          0.985                   12                       0.157                            0.644       0.000
+fixed, detrended         1      0.90        50         441          1.000                   12                       0.167                            0.797       0.000
+fixed, detrended         1      0.95        32         194          1.000                   11                       0.189                            0.706       0.000
+fixed, detrended         3      0.80        74         785          0.986                   12                       0.159                            0.681       0.000
+fixed, detrended         3      0.90        55         396          1.000                   12                       0.179                            0.768       0.000
+fixed, detrended         3      0.95        32         168          1.000                   11                       0.185                            0.595       0.000
+fixed, detrended         7      0.80        38         787          1.000                   12                       0.150                            0.709       0.000
+fixed, detrended         7      0.90        30         389          1.000                   12                       0.177                            0.770       0.000
+fixed, detrended         7      0.95        23         194          1.000                   10                       0.178                            0.752       0.000
+
+Countries and regions (European events; same-RL effect on Oct-Mar days, 90 % bootstrap over winters):
+          unit  hydro_other_oct_mar_gw  hydro_event_gw  hydro_diff_gw  share_of_eu_rl_increase  storage_anom_at_starts_mean_twh  spearman_storage_vs_share  spearman_p  same_eu_rl_below_minus_above_gw  same_eu_rl_p05  same_eu_rl_p95  same_own_rl_below_minus_above_gw
+            NO                  15.084          18.503          3.420                    0.068                            0.962                      0.513       0.003                           -0.944          -1.554          -0.135                            -0.083
+            SE                   8.234           9.215          0.981                    0.020                            0.221                      0.436       0.013                           -0.682          -1.446           0.041                            -0.493
+            FR                   2.579           3.664          1.085                    0.022                            0.034                      0.584       0.000                           -0.727          -1.021          -0.346                            -0.594
+            CH                   1.637           2.488          0.851                    0.017                           -0.120                      0.508       0.003                           -0.337          -0.771           0.039                            -0.084
+            AT                   0.880           1.224          0.344                    0.007                           -0.001                      0.305       0.094                           -0.231          -0.372          -0.125                            -0.057
+            IT                   0.871           1.012          0.141                    0.003                            0.031                      0.456       0.009                           -0.161          -0.295          -0.018                            -0.194
+            ES                   2.864           3.563          0.700                    0.014                            0.096                      0.713       0.000                           -1.661          -2.046          -1.236                            -1.583
+            PT                   0.889           0.977          0.088                    0.002                            0.036                      0.764       0.000                           -0.645          -0.799          -0.490                            -0.593
+        Nordic                  23.317          27.718          4.401                    0.088                            1.246                      0.554       0.001                           -1.802          -3.069          -0.478                            -1.067
+        Alpine                   5.999           8.417          2.419                    0.048                           -0.036                      0.608       0.000                           -1.146          -1.854          -0.444                            -1.049
+        Iberia                   3.753           4.541          0.788                    0.016                            0.132                      0.774       0.000                           -2.174          -2.644          -1.649                            -2.066
+Europe (panel)                  36.332          44.447          8.115                    0.162                            1.565                      0.707       0.000                           -4.291          -7.197          -1.093                               NaN
+
+Extension to 2026-05-31 (2026 uses the 2025 threshold):
+period_end        threshold last_valid_day  n_events  event_days  start_oct_mar  winters_with_events  hydro_share_of_rl_increase  spearman_storage_vs_hydro_share  spearman_p
+2025-12-31           yearly            NaN        33         392            1.0                   11                       0.162                            0.707         0.0
+2025-12-31 fixed, detrended            NaN        30         389            1.0                   12                       0.177                            0.770         0.0
+2026-05-31           yearly     2026-05-28        34         422            1.0                   12                       0.170                            0.684         0.0
+2026-05-31 fixed, detrended     2026-05-28        29         403            1.0                   12                       0.189                            0.758         0.0
+Events starting after July 2025:
+     start        end  days    rl  hydro_disp  hydro_share  res_anom_twh
+2026-01-04 2026-02-02    30 291.8        47.9        0.164           7.4
 
 Annual energy [TWh] (valid days only):
       hydro_disp  hydro_ror  nuclear      rl  n_days
@@ -39,5 +85,5 @@ hour
 2022       264.0      160.0    589.0  2078.0     356
 2023       293.0      200.0    611.0  1960.0     364
 2024       309.0      220.0    631.0  1916.0     360
-2025       270.0      173.0    558.0  1689.0     324
+2025       298.0      187.0    618.0  1870.0     353
 Reservoir storage, 2022 mean anomaly: -10.1 TWh (mean level 103 TWh)

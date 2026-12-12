@@ -1,0 +1,29 @@
+Price days (in the analysis period): 3973 (2015-01-06 to 2025-11-21); capacity years 2014-2029
+
+Utilisation of installed reservoir + pumped-storage capacity (daily mean and daily peak hour):
+  unit  capacity_gw_2025  util_mean_other_oct_mar  util_mean_event  util_mean_event_below_normal  util_mean_event_above_normal  util_peak_hour_event  util_peak_hour_event_p95
+    NO             27.78                     0.55             0.68                          0.67                          0.70                  0.77                      0.91
+    SE             16.40                     0.51             0.57                          0.55                          0.59                  0.67                      0.79
+    FR             13.85                     0.19             0.27                          0.26                          0.28                  0.51                      0.69
+    CH             12.47                     0.14             0.21                          0.22                          0.23                  0.40                      0.59
+    AT              6.04                     0.15             0.20                          0.21                          0.20                  0.48                      0.69
+    IT             11.79                     0.08             0.09                          0.08                          0.10                  0.23                      0.36
+    ES             19.18                     0.13             0.16                          0.11                          0.20                  0.27                      0.45
+    PT              5.50                     0.20             0.22                          0.17                          0.30                  0.55                      0.78
+Nordic             44.18                     0.54             0.64                          0.62                          0.66                  0.73                      0.86
+Alpine             44.34                     0.14             0.20                          0.19                          0.20                  0.40                      0.54
+Iberia             24.68                     0.14             0.17                          0.12                          0.21                  0.32                      0.50
+
+Day-ahead price and spread to Germany [EUR/MWh]; spread difference at the same European RL, storage below minus above normal (90 % bootstrap over winters):
+  unit  price_other_oct_mar  price_event  spread_de_other_oct_mar  spread_de_event  spread_de_event_below_normal  spread_de_event_above_normal  spread_same_eu_rl_below_minus_above  spread_p05  spread_p95
+    NO                 44.2         60.7                    -22.9            -35.9                         -31.0                         -44.2                                  8.9       -16.5        36.7
+    SE                 41.3         60.7                    -25.8            -35.8                         -31.4                         -42.6                                 14.5        -5.8        38.4
+    FR                 76.1        106.7                      9.0             10.1                          14.7                           3.4                                  8.5         1.4        14.5
+    CH                 87.6        110.6                     20.5             14.0                          16.6                          10.1                                  6.1        -4.5        16.6
+    AT                 76.3        101.1                      9.2              4.5                           3.1                           6.3                                 -1.9        -6.2         3.5
+    IT                 96.8        113.0                     29.6             16.5                          19.4                          12.7                                 14.5         1.5        26.6
+    ES                 72.9         85.4                      5.8            -11.2                          -8.7                         -13.1                                 12.7       -13.6        33.1
+    PT                 73.1         85.4                      5.9            -11.1                           2.8                         -32.6                                 26.0        10.6        42.0
+Nordic                 42.8         60.7                    -24.4            -35.8                         -33.2                         -40.0                                  1.9       -26.0        31.3
+Alpine                 84.2        107.8                     17.1             11.3                          13.7                           8.3                                  9.9         1.6        21.0
+Iberia                 73.0         85.4                      5.9            -11.1                          -7.5                         -14.3                                 14.3       -11.5        35.1

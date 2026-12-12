@@ -20,14 +20,15 @@ residual load, and is lower at the same residual load when reservoir storage is 
 - **33 high-residual-load events** (392 days) were identified in 2015–2025. All of them
   start between October and March.
 - On event days, residual load is on average **50 GW higher** than on other October–March
-  days (316 vs. 266 GW). Reservoir and pumped-storage hydropower supply **8.2 GW more**
-  (44.4 vs. 36.3 GW, +23 %), i.e. **16 %** of the additional residual load. This is about
+  days (316 vs. 266 GW). Reservoir and pumped-storage hydropower supply **8.1 GW more**
+  (44.4 vs. 36.3 GW, +22 %), i.e. **16 %** of the additional residual load. This is about
   as much as nuclear (7.7 GW, 15 %); fossil plants supply most of the rest (29.2 GW, 58 %).
   On single event days, reservoir and pumped-storage output reaches 61 GW.
 - How much hydropower contributes during an event depends on reservoir storage at the
   start of the event (Spearman ρ = 0.71 between storage anomaly and hydro share of residual
-  load, n = 33). Events after the driest third of storage conditions: 12.7 % of residual
-  load covered by hydro; after the wettest third: 15.4 %.
+  load, n = 32; the first event, January 2015, starts before the storage series). Events
+  after the driest third of storage conditions: 12.7 % of residual load covered by hydro;
+  after the wettest third: 15.4 %.
 - On all winter days, at the same residual load, reservoir and pumped-storage output is
   about **3–4 GW lower** when European reservoir storage is below its normal level for
   the week (panel b).
@@ -38,6 +39,15 @@ residual load, and is lower at the same residual load when reservoir storage is 
 
 All numbers are printed by `analysis.py`; the output of the last run is in
 `results/summary.txt`.
+
+**Robustness and extensions** (details in `docs/empirie_erweiterung.md`, in German):
+the hydro share of the additional residual load stays at 15–19 % and the Spearman ρ at
+0.56–0.80 for smoothing windows of 1, 3 and 7 days, the 80th/90th/95th percentile and a
+fixed threshold on detrended residual load (`results/robustness_events.csv`). The
+same-residual-load effect holds per country and region (`results/country_hydro.csv`).
+On event days, reservoir and pumped-storage output stays well below installed capacity
+outside Norway, and day-ahead prices relative to Germany are higher when storage is below
+normal (`availability.py`, `results/availability_check.csv`).
 
 ## Data
 
@@ -57,22 +67,26 @@ zones and control areas are not counted twice.
 and without Croatia (no country-level data before 2019), plus Switzerland and Norway:
 AT, BE, BG, CH, CZ, DE, DK, EE, ES, FI, FR, GR, HU, IE, IT, LT, LU, LV, NL, NO, PL, PT, RO,
 SE, SI, SK. Great Britain is not included because its data on the platform are incomplete
-from 2021 on. All 26 countries report load and generation for 3,888 of 3,982 days.
+from 2021 on. All 26 countries report load and generation for 3,917 of 4,013 days
+(2015–2025).
 
 **Reservoir storage (16 countries).** The sum over all countries with a complete weekly
 series in 2015–2025: AT, BG, CH, ES, FI, FR, HR, IT, LT, LV, ME, NO, PT, RO, SE, SI.
 Croatia and Montenegro are included here because their storage series are complete;
 some countries, for example Germany, do not report this dataset.
 
-The raw data are not redistributed in this repository; see the ENTSO-E Transparency
-Platform terms of use.
+The files used are the File Library download of 4 June 2026 (load and generation up to
+May 2026; reservoir storage up to week 15 of 2026; prices 12.1.D and installed capacity
+14.1.A for `availability.py`). The raw data are not redistributed in this repository; see
+the ENTSO-E Transparency Platform terms of use.
 
 ## Method
 
 ### 1. Preparing the data (`prepare_entsoe.py`)
 
 - Reads all monthly files of the three datasets from `data/raw/<dataset>/`.
-- Keeps country-level areas only and the period 1 January 2015 to 31 December 2025 (UTC).
+- Keeps country-level areas only and the period 1 January 2015 to 31 May 2026 (UTC). The
+  main analysis uses 2015–2025; winter 2025/26 is an extension check.
 - If a value was revised, keeps the latest version (`UpdateTime(UTC)`).
 - Averages sub-hourly values to hourly means (MW) per country.
 - Groups production types: wind onshore, wind offshore, solar, hydro water reservoir,
@@ -137,6 +151,14 @@ Platform terms of use.
 - `results/europe_daily.csv`: the European daily series (GW) with an event flag.
 - `results/reservoir_weekly.csv`: European reservoir storage and anomaly (TWh).
 - `results/summary.txt`: printed output of `analysis.py`.
+- `results/robustness_events.csv`: key numbers for each event definition (window,
+  percentile, yearly or fixed detrended threshold).
+- `results/country_hydro.csv`, `results/country_events.csv`: hydro output, storage anomaly
+  and same-residual-load effect per country and region.
+- `results/extension_2026.csv`: key numbers with winter 2025/26 added.
+- `results/availability_check.csv`, `results/availability.txt`: capacity utilisation and
+  price spreads (`availability.py`).
+- `figures/check_robustness_country.png`: robustness and country check figure.
 
 ## Limitations
 
@@ -147,7 +169,8 @@ Platform terms of use.
 - Imports from outside the panel (for example Great Britain) are not counted.
 - Production types missing for a country-hour are counted as zero.
 - Reservoir storage covers only the 16 countries that report it.
-- At the end of 2025 several countries have gaps, so fewer days are valid in that year.
+- Ireland has gaps in November 2025 and February 2026, so winter 2025/26 is incomplete
+  and only used as an extension check.
 - About 11 years of data and 33 events are a short record compared with the 30+ years
   common in climate and hydrological studies.
 
@@ -155,10 +178,12 @@ Platform terms of use.
 
 Requires Python ≥ 3.12 and [uv](https://docs.astral.sh/uv/).
 
-1. Download the monthly CSV files of the three datasets for 2015–2025 from the ENTSO-E
-   Transparency Platform File Library and place them in
+1. Download the monthly CSV files of the three datasets for 2015 to May 2026 from the
+   ENTSO-E Transparency Platform File Library and place them (or a link to the folder) in
    `data/raw/AggregatedGenerationPerType/`, `data/raw/ActualTotalLoad/` and
-   `data/raw/AggregatedFillingRateOfWaterReservoirsAndHydroStoragePlants/`.
+   `data/raw/AggregatedFillingRateOfWaterReservoirsAndHydroStoragePlants/`. For
+   `availability.py` also `data/raw/InstalledGenerationCapacityAggregated/` (14.1.A) and
+   `data/raw/EnergyPrices/` (12.1.D).
 2. Run:
 
 ```bash
@@ -166,6 +191,7 @@ uv sync
 uv run python prepare_entsoe.py
 uv run python analysis.py
 uv run python figures_simple.py
+uv run python availability.py
 ```
 
 All parameters (country panel, thresholds, pooling, minimum duration, season) are

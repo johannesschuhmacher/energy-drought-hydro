@@ -132,7 +132,7 @@ def two_panel(d, tot, anom, clim):
 
 
 def main():
-    eu, _ = load_hourly()
+    eu, _, _ = load_hourly()
     d = daily(eu)
     ev, _, _ = find_events(d)
     tot, anom, clim, _ = load_reservoir()
