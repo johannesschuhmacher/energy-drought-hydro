@@ -23,7 +23,8 @@ Sources of all numbers: `docs/empirie_erweiterung.md`, `results/summary.txt` (ob
 2. The buffer shrinks when reservoirs are low (Spearman ρ = 0.71, n = 32; at equal residual load
    3–4 GW less, 90 % interval −7.2 to −1.1 GW).
 3. In TYNDP 2026 systems, hydropower removes most of the seasonal storage need on a copper plate
-   (38/69/152 → 5/14/51 TWh for 2030/2040/2050), and 30 % less inflow does not change that.
+   (38/69/152 → 5/14/51 TWh for 2030/2040/2050); with 30 % less inflow the need rises to
+   6.5/18/81 TWh, still far below the 202–204 TWh of reservoirs (hydropower then removes 83/74/47 %).
 4. In a dispatch model of 2040 with six historical winters, inflow deficits within the observed
    range (down to −15 %) raise energy not served by at most 10 %; without transmission limits
    there is none even at −30 %. The grid, not the water, sets the limit.
@@ -121,6 +122,8 @@ Sources of all numbers: `docs/empirie_erweiterung.md`, `results/summary.txt` (ob
 - F1/F3 full tables, zone results, storage paths.
 
 ## Open before the first full draft
+
+First full draft: `manuscript/manuscript.md` (14.12.2026); its closing notes list what is still open.
 
 - Joule format check.
 - Figures in one style.
