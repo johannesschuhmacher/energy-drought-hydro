@@ -94,7 +94,7 @@ the 90th percentile of the 7-day mean residual load in each calendar year as the
 (Methods; data from the ENTSO-E Transparency Platform<sup>13</sup>). All events started between
 October and March. On event days, residual load was on average 50 GW higher than on the other
 October–March days (316 versus 265 GW). Reservoir and pumped-storage hydropower supplied 8.1 GW
-more (44.4 versus 36.3 GW), that is, 16.2% of the additional residual load (Figure 1). This is
+more (44.4 versus 36.3 GW), that is, 16.2% of the additional residual load (Figure 1A). This is
 about as much as nuclear power (7.7 GW, 15.3%); fossil plants supplied most of the rest (29.2 GW,
 58.2%). On single event days, reservoir and pumped-storage output reached 61 GW, while
 run-of-river output hardly changed (+0.5 GW). Norway alone supplied 3.4 GW of the additional
@@ -114,7 +114,7 @@ variants). Events that started in the driest third of storage conditions had 12.
 residual load covered by hydropower, events in the wettest third 15.5%. Over all winter days, at
 the same European residual load, reservoir and pumped-storage output was 4.3 GW lower when
 European storage was below its normal level for the week (90% interval 1.1–7.2 GW, bootstrap over
-winters; Figure 1B). This is 11% of mean winter output.
+winters; Figure 1C). This is 11% of mean winter output.
 
 The effect is not an artifact of the European sum. At the same European residual load, each of
 the eight countries with large reservoir hydropower supplied less when its own reservoirs were
@@ -144,7 +144,7 @@ years (1945/46–2025/26), using hourly residual load from ERA5 weather<sup>14</
 thermal plants and biomass at fixed availability, covers load but does not charge storage.
 Hydropower enters with its natural inflow. Europe is treated as one node (copper plate).
 
-Without hydropower, the worst weather year requires 38, 69 and 152 TWh of storage in 2030, 2040
+Without hydropower, the worst weather year requires 37, 69 and 152 TWh of storage in 2030, 2040
 and 2050 (Figure 2A). With normal inflow, the need falls to 5, 14 and 51 TWh, by a factor of 8,
 5 and 3. Hydropower thus provides 33, 55 and 101 TWh of the seasonal buffer. To reach the same
 storage need without hydropower, the systems would need 81, 105 and 106 GW more firm capacity.
@@ -495,33 +495,38 @@ Document S1. Tables S1–S6 and Figures S1–S4.
 ## Figure titles and legends
 
 **Figure 1. Reservoir hydropower covers one sixth of the additional residual load in observed
-energy droughts, and less when reservoirs are low.** (A) Weekly energy stored in hydropower
-reservoirs of 16 European countries, 2015–2025, by year. (B) Daily reservoir and pumped-storage
-output on October–March days against European residual load (26 countries), averaged in 20 GW
-bins with at least 15 days, for days with storage above and below the normal level of the week.
-The shaded range marks typical event days (from the 25th percentile of residual load on event
-days). Data: ENTSO-E Transparency Platform. Source file: `figures/figure_hydro_energy_drought.*`.
+energy droughts, and less when reservoirs are low.** (A) Additional supply on event days against
+the other October–March days, 26 European countries, 2015–2025. (B) Weekly energy stored in
+hydropower reservoirs of 16 European countries: 2015–2025 mean and range, the dry year 2022 and
+the wettest year 2020; shaded: energy-drought season. (C) Daily reservoir and pumped-storage
+output on October–March days against European residual load, averaged in 20 GW bins with at
+least 15 days, for days with storage above and below the normal level of the week; shaded:
+typical event days (from the 25th percentile of residual load on event days). Data: ENTSO-E
+Transparency Platform.
 
 **Figure 2. Hydropower removes most of the seasonal storage need, and less inflow erodes only part of it.**
-(A) Storage need in the worst of 81 weather years (bars) and median (lines), with TYNDP 2026 firm
-capacity, without hydropower, with the driest TYNDP inflow sample and with normal inflow, for the
-copper plate and the sum of national islands. (B) Storage need in the worst year against inflow
-scaled to 0.7–1.0 of normal; dashed line: energy of existing reservoirs and pumped storage.
-Sequent-peak algorithm without storage losses. Source files: `figures/f2_water_contribution.*`,
-`figures/f2_inflow_stress.*` (labels to be translated).
+(A) Storage need in the worst of 81 weather years (bars) and median (black lines), with TYNDP 2026
+firm capacity, without hydropower, with the driest TYNDP inflow sample and with normal inflow, for
+Europe as a copper plate and the sum of national islands (log scale). (B) Copper-plate storage
+need in the worst year against inflow scaled to 0.7–1.0 of normal, and without hydropower (open
+circles); dashed line: energy stored in reservoirs and pumped storage. Sequent-peak algorithm
+without storage losses.
 
 **Figure 3. Within the observed range of droughts, unserved energy hardly responds to inflow.**
-Unserved energy (A) and loss-of-load hours (B) in the zonal 2040 system against the inflow factor
-on the climatological mean, for six winters. Grey: observed range of inflow deficits. Crosses:
-runs without reservoir rule curves. Square: copper plate (no unserved energy in any winter).
-Source: `results/hydro_drought_hpc/eval/fig1_f1_inflow.png` in the dispatch repository.
+(A) Change in unserved energy against normal inflow and (B) loss-of-load hours in the zonal 2040
+system against the inflow factor on the climatological mean, for six winters. Black: winters with
+long or late cold. Grey area: observed range of inflow deficits. Runs without reservoir rule
+curves differ by at most 4 GWh and are not shown. On a copper plate, no winter has unserved
+energy at any inflow factor.
 
 **Figure 4. Myopic reservoir operation raises unserved energy, most of all with a one-day
-horizon.** (A) Additional unserved energy against perfect foresight per winter, for 72 + 72 h,
-24 + 24 h and 168 + 168 h horizons with only hydropower myopic and with all stores myopic.
-(B) Water and hydrogen storage in 1962/63 with perfect foresight and rolling horizons. Source:
-`fig2_f3_horizon.png` and `fig3_levels_1962.png` in the dispatch repository (to be updated with
-the one-week runs with only hydropower myopic, without the dual-value test).
+horizon.** (A) Change in unserved energy against perfect foresight per winter, for rolling
+horizons with only hydropower myopic (blue) and with all stores myopic (orange); darker colors
+mark shorter horizons. The 168 + 168 h horizon with only hydropower myopic was run for 1962/63
+and 1965/66 only; bars near zero are within 3.3%. (B) Hydropower reservoir and (C) hydrogen
+storage in 1962/63 with perfect foresight (black) and rolling horizons (colors as in A); the
+24 + 24 h runs with only hydropower and with all stores myopic nearly coincide in (B). Vertical
+lines: 1 December and 1 February.
 
 ## Tables
 
@@ -612,8 +617,8 @@ only hydropower is myopic, "all" means all stores are myopic.
   numbered references in order of first citation, methods after the discussion (author pages
   checked 14 December 2026). Candidates for the supplement if the text is too long: the
   cross-check against ENTSO-E in the storage-need section and the dual-value test.
-- **Figures:** all four figures still need one style and English labels; Figure 4 must add the
-  one-week runs with only hydropower myopic and drop the dual-value star.
+- **Figures:** drawn by `figures_paper.py` into `figures/paper/` (Cell format, 17.4 cm wide,
+  Arial); still to check by the co-authors.
 - **References 8, 16, 17, 18 and 20** are placeholders: TYNDP 2026 data package, Open-TYNDP,
   MOSEK, HydroBASINS and TYNDP 2024 inflows (PECD) still have to be added from the original
   sources (HydroBASINS is not in Zotero).
