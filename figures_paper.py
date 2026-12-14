@@ -181,43 +181,6 @@ def figure2():
 
 def figure3():
     r = pd.read_csv(RES / "dispatch_runs.csv", index_col=0)
-    fig, (a, b) = plt.subplots(1, 2, figsize=(WIDTH, 62 * MM))
-    markers = dict(zip(WINTERS, ["o", "s", "D", "^", "v", "P"]))
-    ends_a, ends_b = {}, {}
-    for y in WINTERS:
-        fs = [f for f in (1.0, 0.9, 0.85, 0.8, 0.7) if f"r2_{y}_clim{f}" in r.index]
-        ens = [r.ens_gwh[f"r2_{y}_clim{f}"] for f in fs]
-        rel = [100 * (e / ens[0] - 1) for e in ens]
-        lole = [r.lole_h[f"r2_{y}_clim{f}"] for f in fs]
-        col = PF if y in LONG_COLD else "#a9a8a3"
-        for ax, v in [(a, rel), (b, lole)]:
-            ax.plot(fs, v, "-", marker=markers[y], color=col, lw=1.0, ms=3.5, mew=0,
-                    zorder=3 if y in LONG_COLD else 2)
-        ends_a[y], ends_b[y] = rel[-1], lole[-1]
-    for ax, ends, gap in [(a, ends_a, 4.5), (b, ends_b, 60)]:
-        ys = list(ends)
-        for y, p in zip(ys, spread([ends[y] for y in ys], gap)):
-            ax.text(0.69, p, winter_label(y), va="center", ha="left",
-                    color=PF if y in LONG_COLD else INK2)
-        ax.axvspan(1.0, 0.85, color="0.93", lw=0, zorder=0)
-        ax.set_xlim(1.01, 0.64)
-        ax.set_xticks([1.0, 0.9, 0.85, 0.8, 0.7], ["1.0", "0.9", "0.85", "0.8", "0.7"])
-        ax.set_xlabel("Inflow (factor on the climatological mean)")
-        ax.grid(**GRID)
-    a.text(0.925, 1.0, "Observed range\nof inflow deficits", transform=a.get_xaxis_transform(),
-           ha="center", va="top", color=INK2)
-    a.set_ylabel("Change in unserved energy\nvs. normal inflow (%)")
-    b.set_ylabel("Loss-of-load hours (h)")
-    a.set_ylim(-3, 72)
-    b.set_ylim(0, 1000)
-    panel(a, "A", -40)
-    panel(b, "B", -30)
-    fig.subplots_adjust(left=0.09, right=0.97, bottom=0.17, top=0.93, wspace=0.3)
-    save(fig, 3)
-
-
-def figure4():
-    r = pd.read_csv(RES / "dispatch_runs.csv", index_col=0)
     lv = pd.read_csv(RES / "dispatch_levels_1962.csv", header=[0, 1], index_col=0,
                      parse_dates=True)
     fig = plt.figure(figsize=(WIDTH, 118 * MM))
@@ -267,6 +230,43 @@ def figure4():
     panel(b, "B", -40)
     panel(c, "C", -30)
     fig.subplots_adjust(left=0.085, right=0.985, bottom=0.085, top=0.96)
+    save(fig, 3)
+
+
+def figure4():
+    r = pd.read_csv(RES / "dispatch_runs.csv", index_col=0)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(WIDTH, 62 * MM))
+    markers = dict(zip(WINTERS, ["o", "s", "D", "^", "v", "P"]))
+    ends_a, ends_b = {}, {}
+    for y in WINTERS:
+        fs = [f for f in (1.0, 0.9, 0.85, 0.8, 0.7) if f"r2_{y}_clim{f}" in r.index]
+        ens = [r.ens_gwh[f"r2_{y}_clim{f}"] for f in fs]
+        rel = [100 * (e / ens[0] - 1) for e in ens]
+        lole = [r.lole_h[f"r2_{y}_clim{f}"] for f in fs]
+        col = PF if y in LONG_COLD else "#a9a8a3"
+        for ax, v in [(a, rel), (b, lole)]:
+            ax.plot(fs, v, "-", marker=markers[y], color=col, lw=1.0, ms=3.5, mew=0,
+                    zorder=3 if y in LONG_COLD else 2)
+        ends_a[y], ends_b[y] = rel[-1], lole[-1]
+    for ax, ends, gap in [(a, ends_a, 4.5), (b, ends_b, 60)]:
+        ys = list(ends)
+        for y, p in zip(ys, spread([ends[y] for y in ys], gap)):
+            ax.text(0.69, p, winter_label(y), va="center", ha="left",
+                    color=PF if y in LONG_COLD else INK2)
+        ax.axvspan(1.0, 0.85, color="0.93", lw=0, zorder=0)
+        ax.set_xlim(1.01, 0.64)
+        ax.set_xticks([1.0, 0.9, 0.85, 0.8, 0.7], ["1.0", "0.9", "0.85", "0.8", "0.7"])
+        ax.set_xlabel("Inflow (factor on the climatological mean)")
+        ax.grid(**GRID)
+    a.text(0.925, 1.0, "Observed range\nof inflow deficits", transform=a.get_xaxis_transform(),
+           ha="center", va="top", color=INK2)
+    a.set_ylabel("Change in unserved energy\nvs. normal inflow (%)")
+    b.set_ylabel("Loss-of-load hours (h)")
+    a.set_ylim(-3, 72)
+    b.set_ylim(0, 1000)
+    panel(a, "A", -40)
+    panel(b, "B", -30)
+    fig.subplots_adjust(left=0.09, right=0.97, bottom=0.17, top=0.93, wspace=0.3)
     save(fig, 4)
 
 

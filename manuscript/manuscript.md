@@ -1,46 +1,48 @@
-# Reservoir operation sets the risk of hydropower in European energy droughts
+# Perfect foresight hides the supply risk of seasonal storage in European energy droughts
 
-*Second draft, 14 December 2026 (language revision). Target: Joule, research article. Numbers
-trace to the files listed in `manuscript/outline.md`; open points for the co-authors are at the
-end.*
+*Third draft, 14 December 2026 (new storyline). Target: Joule, research article. The dispatch
+results (Tables 1 and 2, Figures 3 and 4) still come from the model state of 23 November 2026.
+They are being recomputed on the current model for 2040 and 2050 and 12 winters, so these
+numbers will change. Open points for the co-authors are at the end.*
 
 **Authors:** [author list, affiliations and lead contact to be completed]
 
 ## Summary
 
-Long winter periods with little wind and sun, called energy droughts, set how much storage
-Europe's power system needs. Reservoir hydropower is the largest store Europe already has. Yet
-studies of storage needs set its droughts aside, and adequacy assessments assume that its water is
-used with perfect foresight. We test both assumptions. In observed data for 26 countries
-(2015–2025), hydropower covered 16% of the extra residual load in energy droughts, about as much as
-nuclear power, and less when reservoirs were low. In scenarios for 2030–2050, hydropower removes
-most of the seasonal storage need. In a dispatch model of 2040, inflow deficits of the observed size
-raise unserved energy by at most 10%. Operation matters more. If operators plan only one day ahead,
-unserved energy rises by 5%–167%. Three days of foresight remove most of this effect.
+Adequacy studies of Europe's future power system let storage operators know the weather of the
+whole year in advance. The usual argument is that good water values make real operation almost as
+good. We test this for reservoir hydropower, the largest seasonal store Europe already has. In
+observed data for 26 countries (2015–2025), hydropower covered 16% of the extra residual load in
+energy droughts. It covered less when reservoirs were low, because operators held water back. In
+scenarios for 2030–2050, hydropower removes most of the seasonal storage need. In a dispatch model
+of 2040, a one-day planning horizon raises unserved energy by 5%–167%. Three days remove most of
+this, except in the long cold winter of 1962/63. Water values that ignore the storage level fail
+in that winter. Myopic hydrogen storage roughly doubles the effect. Inflow deficits of the
+observed size matter less.
 
-**Keywords:** energy drought, Dunkelflaute, hydropower, reservoir operation, hydrological drought,
-resource adequacy, long-duration storage, perfect foresight, ENTSO-E, Europe
+**Keywords:** energy drought, Dunkelflaute, resource adequacy, perfect foresight, rolling horizon,
+water values, hydropower, hydrogen storage, long-duration storage, Europe
 
 ## Context & scale
 
 Europe plans to run its power system mostly on wind and solar power. In winter, both can stay low
-for days or weeks while demand for heating is high. These energy droughts decide how much storage,
-backup and transmission the system needs. The largest store Europe already has is the water in the
-reservoirs of the Alps, Scandinavia and Iberia. But reservoirs depend on rain and snow, and in dry
-years such as 2022 they hold less.
+for days or weeks while demand for heating is high. In these energy droughts, stored energy keeps
+supply going. The largest store Europe already has is the water in the reservoirs of the Alps,
+Scandinavia and Iberia. Future systems will add large hydrogen stores.
 
-We find that hydropower is a strong buffer. In the energy droughts of the past decade, it covered
-about one sixth of the extra demand left after wind and solar, about as much as nuclear power. In
-future systems, it removes most of the need for seasonal storage. Dry years of the size seen so far
-hardly add to supply shortfalls in a model of the 2040 system. These shortfalls come from limits of
-the grid between countries. The larger risk is operation. Operators who plan only one day ahead use
-water too early and miss it in later cold spells. Planning three days ahead avoids most of this,
-except in a very long cold winter such as 1962/63.
+Studies that check whether supply is secure usually let their models know the weather of the
+whole year in advance. Real operators do not have this knowledge. Each day they must decide how
+much water to use now and how much to keep for later. We find that this decision matters more than
+the amount of water. Hydropower is a strong buffer. In past energy droughts it covered about one
+sixth of the extra demand, and in future systems it replaces most of the need for seasonal
+storage. But operators who plan only one day ahead use water too early. Shortfalls in later cold
+spells then rise sharply. Planning three days ahead avoids most of this, except in a very long
+cold winter such as 1962/63. Dry years of the size seen so far add much less.
 
-For policy, three points follow. Adequacy studies should test how storage is operated, as well as
-how much of it exists. Hydrogen storage, on which future systems will rely, needs operating rules
-that look ahead. And transmission toward the hydropower regions protects against both wind lulls
-and dry years.
+For policy, three points follow. Adequacy assessments should test how storage is operated, as well
+as how much of it exists. Hydrogen storage needs operating rules that look ahead and take its fill
+level into account. And the value of stored water must depend on the fill level, because prices
+from a normal year can mislead in an extreme one.
 
 ## Introduction
 
@@ -50,35 +52,35 @@ demand minus wind and solar generation, are called energy droughts or Dunkelflau
 They decide how much long-duration storage, firm capacity and transmission a secure supply
 needs.<sup>5–7</sup>
 
-Reservoir and pumped-storage hydropower is the largest store in this system. In the TYNDP 2026
-scenarios of the European network operators, it holds 202–204 TWh in 33 countries.<sup>8</sup>
-Unlike batteries or hydrogen tanks, reservoirs are filled by rain and snowmelt, which vary from
-year to year. In 2022, European reservoirs held on average 10 TWh less than normal for the week.
-Reservoir and pumped-storage generation was 37 TWh below its 2015–2021 mean (this study).
+Whether supply is secure is checked in adequacy assessments. They simulate the system hour by hour
+over many weather years. Most of them solve each year at once, so the model knows the coming
+weather. The European Resource Adequacy Assessment assumes that hydro storage is allocated
+optimally within the year.<sup>6</sup> Research models of storage needs and of system stress make
+the same assumption.<sup>5,21</sup> Grochowicz et al. justify it with the argument that long-term
+stores can be run almost as with perfect foresight if their water values are known.<sup>21</sup>
+This argument has not been tested in extreme winters with unserved energy as the measure. Studies
+of shorter planning horizons report the cost of limited foresight, but not its effect on
+supply.<sup>11,12</sup> [Gonzato, Bruninx and Delarue on short-term storage operation and adequacy
+indicators: to be added after reading the full text.]
 
-Studies of energy droughts treat this risk in different ways, and each leaves a gap. Studies of
-long-duration storage needs use fixed inflows. Kittel, Roth and Schill do not account for
-hydropower droughts and consider it unlikely that these would change their results
-qualitatively.<sup>5</sup> Model studies that include hydrology find that low reservoirs make energy
-droughts more likely and longer. Van der Most et al. find that low filling raises the risk of a
-winter event 3.6- to 4.4-fold.<sup>4</sup> Ek Fälth et al. find that Swedish hydropower can sustain
-less output from November to March, when reservoirs are drawn down.<sup>9</sup> These studies do not
-use observed dispatch during events and do not report unserved energy. Observed evidence at
-European scale exists only per year.<sup>10</sup> Finally, adequacy assessments assume that hydro
-storage is allocated perfectly within the year,<sup>6</sup> and storage models are solved with
-perfect foresight.<sup>5</sup> Studies of shorter planning horizons report the cost of limited
-foresight, but not its effect on supply.<sup>11,12</sup> Studies that report unserved energy in
-fully renewable systems leave hydropower out.<sup>7</sup>
+The question matters most for the stores that bridge energy droughts. Reservoir and pumped-storage
+hydropower is the largest of them. In the TYNDP 2026 scenarios of the European network operators,
+it holds 202–204 TWh in 33 countries.<sup>8</sup> Future systems add hydrogen stores of similar
+size, for which no operating practice exists yet. Hydropower has a second risk. Its reservoirs are
+filled by rain and snowmelt, which vary from year to year. In 2022, European reservoirs held on
+average 10 TWh less than normal for the week (this study). Studies of storage needs use fixed
+inflows and consider hydrological droughts secondary.<sup>5</sup> Model studies that include
+hydrology find that low reservoirs make energy droughts more likely and longer,<sup>4,9</sup> but
+do not report unserved energy. Observed evidence at European scale exists only per
+year.<sup>10</sup>
 
-Two questions are therefore open. Does a dry year threaten supply during an energy drought? And
-does it matter that real operators do not know the weather of the coming months? We answer both in
-four steps. First, we measure how much hydropower contributed in observed energy droughts in
-2015–2025, and how this depended on the water in the reservoirs. Second, we compute the seasonal
-storage need of the 2030, 2040 and 2050 systems with and without hydropower, for 81 weather years.
-Third, in a dispatch model of 2040, we cut inflows in six severe historical winters. Fourth, we
-replace perfect foresight by planning horizons of one day to one week. We find that hydropower is a
-large buffer and that the amount of water rarely limits it. Within the droughts observed so far,
-the grid limits supply more than water does. The main risk lies in how reservoirs are operated.
+We ask three questions. How much does hydropower contribute in energy droughts, and how do
+operators use it? How much seasonal storage does it replace? And how much does missing foresight
+raise unserved energy, compared with missing water? We answer them with observed data for
+2015–2025, a storage-need calculation for 81 weather years and a dispatch model of 2040. We find
+that hydropower is a large buffer and that its operation sets its risk. Short planning horizons
+raise unserved energy more than dry years of the observed size. Water values that ignore the fill
+level fail in long cold winters.
 
 ## Results
 
@@ -98,7 +100,7 @@ This share holds across 18 definitions of an event, with different smoothing win
 thresholds. It ranged from 15.0% to 18.9% (Table S1). In the rarest events, hydropower contributed
 slightly more.
 
-### Low reservoirs shrink the buffer because scarce water is worth more
+### Operators hold water back when reservoirs are low
 
 The buffer depended on the water in the reservoirs (Figure 1B). Events that began with low storage
 got less help from hydropower. Across events, the hydropower share correlated with the storage
@@ -119,8 +121,9 @@ storage was low. Norway kept covering its own load and exported less.
 Turbine capacity did not limit output. Outside Norway, reservoir and pumped-storage plants ran at
 9%–57% of their capacity on event days (Table S3). Prices point to the reason. When storage was
 low, day-ahead prices relative to Germany were higher in seven of eight countries, by 6–26 EUR/MWh.
-Lower output at higher prices means that operators held back water because it was worth more. Hydrology thus acts on the buffer through an operating decision. The model experiments
-below return to this decision.
+Lower output at higher prices means that operators held back water because it was worth more. The
+buffer thus depends on an operating decision, made without knowing the coming weather. The model
+experiments below test how much this decision matters.
 
 ### Hydropower removes most of the seasonal storage need
 
@@ -146,144 +149,149 @@ hydropower dispatch as with our model of inflow (Figure S2).
 Less inflow erodes only part of this buffer (Figure 2B). Scaling all inflows by 0.9, 0.8 and 0.7
 raises the 2050 need smoothly from 51 to 61, 71 and 81 TWh. There is no threshold. For 2030 and
 2040, 30% less inflow adds 1.7 and 4 TWh. Even then, hydropower removes 83%, 74% and 47% of the
-need without it, and the need stays far below reservoir capacity. One reason is timing. Energy
-droughts fall in winter, when inflows in the Alps and Scandinavia are small anyway.
+need without it. Energy droughts fall in winter, when inflows in the Alps and Scandinavia are small
+anyway.
 
-Two limits apply. If each country must balance alone, the summed need is much larger: 128, 185 and
-346 TWh with hydropower (Table S4). Much of it is an import need of countries that cannot balance
-on their own. And the copper plate counts only energy. In 2050, storage would have to deliver up to
-490 GW, while hydrogen turbines and hydropower together have about 305 GW. Whether dry years
-threaten supply therefore depends on power and grid limits. We test this next in a dispatch model.
+This calculation assumes that every store is used exactly when needed. If each country must
+balance alone, the summed need is much larger: 128, 185 and 346 TWh with hydropower (Table S4).
+And the copper plate counts only energy. In 2050, storage would have to deliver up to 490 GW, while
+hydrogen turbines and hydropower together have about 305 GW. Whether the buffer works in practice
+therefore depends on grid limits and on operation. We test both in a dispatch model.
 
-### Within observed droughts, less water hardly raises shortfalls
+### Short planning horizons raise shortfalls
 
 We used a dispatch model of the European power system in 2040 (TYNDP 2026 National Trends+, built
 with PyPSA<sup>15,16</sup>; Methods). It has 50 market zones linked by net transfer capacities. We
-ran six severe historical winters: 1958/59, 1962/63, 1963/64, 1965/66, 1984/85 and 1996/97.
-Inflows come from ERA5 runoff. We scaled the mean inflow by 1.0, 0.85 and 0.7 and also ran each
-winter with its own inflow. A cut of 15% marks the edge of what has been observed. The driest of 80
-years in our inflow series is 17% below the mean. European hydropower generation in 2022/23 was 11%
-below its 2015–2025 mean.
+ran six severe historical winters: 1958/59, 1962/63, 1963/64, 1965/66, 1984/85 and 1996/97, each
+with its own inflow from ERA5 runoff.
 
-With normal inflow, these winters have 0.5–3.6 TWh of unserved energy (Table 1). With 15% less
-inflow, it rises by at most 10% (Figure 3A). In 1962/63, the rise is 10%; in the other winters, it
-is 4%–8%.
+The benchmark has perfect foresight. The operator knows the weather and inflow of the whole year,
+as European adequacy assessments assume.<sup>6</sup> We replaced it by rolling planning horizons.
+Each solve plans a window of hours plus some look-ahead hours. It keeps the window and hands its
+storage levels to the next solve. Water left at the end of a window is valued at the water value
+of a reference run planned with mean inflow (Methods). This is the setting in which, by the
+argument above, water values should make up for the missing foresight. In the main runs, only
+hydropower is myopic. Hydrogen, battery and thermal stores follow their perfect-foresight path.
 
-The grid causes these shortfalls. On a copper plate, no winter has unserved energy, even with 30%
-less inflow and system loads of 830–880 GW. In the zonal grid, all transfer capacities into the
-shortage zones are full in 83%–97% of shortage hours in most winters (Table S5). The reservoir rule
-curves of the TYNDP data do not cause shortfalls either. At 30% less inflow, removing them changes
-unserved energy by at most 4 GWh.
-
-A threshold appears only beyond the observed range, and only in winters with long or late cold
-(Figure 3). Between 15% and 30% less inflow, unserved energy rises steeply in 1962/63, 1965/66 and
-1984/85. It ends 65%, 51% and 49% above its level at normal inflow. In these winters, 67%–76% of the
-extra shortfall occurs in Norway, Sweden and Finland, mostly in February. European storage never
-empties, but Nordic reservoirs run low locally. In shortage hours, reservoir turbines run at only
-51%–56% of their available capacity, against 76%–82% at normal inflow. The Nordic zones cannot
-import enough, so water becomes scarce behind the grid. In the other three winters, unserved
-energy rises by 8%–23% at 30% less inflow.
-
-The timing of inflow matters more than its annual sum. With each winter's own inflow, unserved
-energy stays close to the result at normal inflow (−0.4% to +13%). The winter 1962/63 had more
-inflow than the mean and still 13% more unserved energy.
-
-### Short planning horizons can raise shortfalls more than dry years
-
-All runs so far assume perfect foresight. The model operator knows the weather and inflow of the
-whole year, as European adequacy assessments assume.<sup>6</sup> Real operators do not. We
-therefore replaced perfect foresight by rolling planning horizons. Each solve plans a window of
-hours plus some look-ahead hours. It keeps the window and hands its storage levels to the next
-solve. Water left at the end of a window is valued at the water value of a reference run planned
-with mean inflow (Methods). In the main runs, only hydropower is myopic. Hydrogen, battery and
-thermal stores follow their perfect-foresight path.
-
-With a one-day horizon (24 h kept, 24 h look-ahead), unserved energy rises by 5% to 167% (Table 2;
-Figure 4A). The myopic operator uses water too early. It enters December with 17–30 TWh less
+With a one-day horizon (24 h kept, 24 h look-ahead), unserved energy rises by 5% to 167% (Table 1;
+Figure 3A). The myopic operator uses water too early. It enters December with 17–30 TWh less
 water (1965/66: 5 TWh) and spills 15–31 TWh more. Norway and Sweden take the largest single share
 of the extra shortfall (36%–70%).
 
 With a three-day horizon (72 + 72 h), most of the effect disappears. In five of six winters,
 unserved energy stays within 3.3% of perfect foresight. The exception is 1962/63, the winter with
 the longest cold, with +20%. Its reservoirs are about 20 TWh below the perfect-foresight path on 1
-December and on 1 February (Figure 4B).
+December and on 1 February (Figure 3B).
 
 A longer horizon is not always better. A one-week horizon (168 + 168 h) raised unserved energy by
 36% in 1962/63 and by 19% in 1965/66. Both are more than with three days. A one-week solve fixes
 168 hours at once and values the remaining water only once per week. We tested this horizon only in
 these two winters.
 
-Hydrogen storage adds to the risk. With all stores myopic, the one-day effect is 1.6–2.2 times as
-large as with hydropower alone in five winters (1965/66: 1.04 times). The deepest shortfall grows
-too, in 1962/63 from 130 to 203 GW, mainly in Great Britain and Germany. In 1962/63, even a
-one-week horizon with all stores myopic raises unserved energy by 135%. Three quarters of this
-comes from hydrogen.
-
 Limited foresight also costs money. With a three-day horizon, operating costs rise by 1.6–8.9
 billion EUR (about 1%–7%), through spillage and gas. These cost figures are only roughly
 comparable, because hydrogen follows its perfect-foresight path in these runs.
 
-Better water values cannot simply replace foresight. For 1962/63, we used the dual values of the
-perfect-foresight run itself at the end of each window. These values are zero for Norwegian
-reservoirs in June, because the perfect-foresight run knows that the spring flood will refill them.
-A myopic operator with these values emptied the Norwegian reservoirs in June (from 26.6 to 4.5 TWh
-by 1 July, against 46.7 TWh with perfect foresight). Unserved energy rose to 34 TWh. Water values
-must depend on the storage level.
+### Myopic hydrogen storage doubles the effect
+
+Future systems rely on hydrogen stores as well as on water. With all stores myopic, the one-day
+effect is 1.6–2.2 times as large as with hydropower alone in five winters (1965/66: 1.04 times;
+Table 1). The deepest shortfall grows too, in 1962/63 from 130 to 203 GW, mainly in Great Britain
+and Germany (hydrogen storage levels in Figure 3C). In 1962/63, even a one-week horizon with all stores myopic raises
+unserved energy by 135%. Three quarters of this comes from hydrogen.
+
+### Water values that ignore the fill level fail in a long cold winter
+
+Could better water values replace foresight? For 1962/63, we gave the myopic operator the best
+prices a single run can offer: the dual values of the perfect-foresight run of the same winter, at
+the end of each window. These values are zero for Norwegian reservoirs in June, because the
+perfect-foresight run knows that the spring flood will refill them. A myopic operator with these
+values emptied the Norwegian reservoirs in June. They fell from 26.6 to 4.5 TWh by 1 July, against
+46.7 TWh with perfect foresight. Unserved energy rose to 34 TWh, twelve times the perfect-foresight
+value.
+
+The reason is that a price from one run holds only along that run's path. Once the myopic operator
+leaves this path, the price no longer fits its storage level. Water values must therefore depend on
+the storage level, as in stochastic dynamic programming. Prices taken from a perfect-foresight
+run, or from a normal year, do not.
+
+### Dry years of the observed size matter less than operation
+
+How does this compare with missing water? We scaled the mean inflow by 1.0, 0.85 and 0.7, with
+perfect foresight. A cut of 15% marks the edge of what has been observed. The driest of 80 years in
+our inflow series is 17% below the mean. European hydropower generation in 2022/23 was 11% below
+its 2015–2025 mean.
+
+With normal inflow, the six winters have 0.5–3.6 TWh of unserved energy (Table 2). With 15% less
+inflow, it rises by at most 10% (Figure 4A). This is less than the effect of a one-day horizon in
+five of six winters. On a copper plate, no winter has unserved energy, even with 30% less inflow.
+In the zonal grid, all transfer capacities into the shortage zones are full in 83%–97% of shortage
+hours in most winters (Table S5). The reservoir rule curves of the TYNDP data do not cause
+shortfalls. At 30% less inflow, removing them changes unserved energy by at most 4 GWh.
+
+A threshold appears only beyond the observed range, and only in winters with long or late cold
+(Figure 4). Between 15% and 30% less inflow, unserved energy rises steeply in 1962/63, 1965/66 and
+1984/85. It ends 65%, 51% and 49% above its level at normal inflow. Most of the extra shortfall
+(67%–76%) occurs in Norway, Sweden and Finland, mostly in February. Nordic reservoirs run low
+locally, and the Nordic zones cannot import enough. The timing of inflow matters more than its
+annual sum. With each winter's own inflow, unserved energy stays close to the result at normal
+inflow (−0.4% to +13%).
 
 ## Discussion
 
 Hydropower is a large buffer in European energy droughts. In observed events, it covered as much
 of the extra load as nuclear power. In future systems, it covers 33–101 TWh of the seasonal storage
-need. Within the droughts observed so far, the amount of water rarely limits this buffer. Where the
-water sits, when it arrives and how it is operated matter more.
+need. Its risk lies mainly in how it is operated. Within the droughts observed so far, the amount
+of water limits it less than the planning horizon of its operators.
 
-The observed data show dispatch, which mixes physical limits with operating choices. ENTSO-E data
-cannot separate water that was missing from water that operators held back. Two findings point to
-holding back. Turbines ran far below capacity outside Norway and, in part, Sweden. And relative
-prices rose when storage was low. This fits the view that past dispatch understates how much
-hydropower can deliver, because sustained high output was rarely needed.<sup>9</sup> Eleven years
-and 33 events are a short record. Great Britain is missing because its data are incomplete. The
-country results show that the effect is not confined to one region. Norway is the largest single
-contributor, and its buffer reaches the rest of Europe through exports.
+For adequacy assessments, this makes perfect foresight a blind spot.<sup>6,21</sup> Our results
+qualify the argument that water values make perfect foresight a fair approximation. With three
+days of foresight and water values from a reference run, the hidden risk is small in most winters.
+It is large with one day of foresight, in a winter like 1962/63, and when the water values do not
+depend on the storage level. A week is not automatically better than three days. Assessments
+should therefore report how sensitive unserved energy is to the operating rule, in the same way as
+they report sensitivity to weather. Level-dependent water values, as in the stochastic dynamic
+programming that ENTSO-E uses for the Nordic flow-based domains,<sup>6</sup> are the obvious
+remedy for hydropower. Like earlier studies of costs,<sup>11,12</sup> we find that longer horizons
+remove most of the supply effect, though not all of the cost.
+
+Hydrogen raises the stakes. Future systems add large hydrogen stores, and myopic hydrogen operation
+roughly doubles the effect. Hydropower operators have decades of practice with water values.
+Hydrogen stores have none. Assessments that assume perfect foresight for hydrogen may therefore
+understate risk even more than for hydropower.
+
+The observed data support this view of operation. They show dispatch, which mixes physical limits
+with operating choices. ENTSO-E data cannot separate water that was missing from water that
+operators held back. Two findings point to holding back. Turbines ran far below capacity outside
+Norway and, in part, Sweden. And relative prices rose when storage was low. This fits the view that
+past dispatch understates how much hydropower can deliver, because sustained high output was
+rarely needed.<sup>9</sup> Eleven years and 33 events are a short record. Great Britain is missing
+because its data are incomplete. Norway is the largest single contributor, and its buffer reaches
+the rest of Europe through exports.
 
 For storage studies, our results support the assumption that hydrological droughts are
-secondary,<sup>5</sup> with two qualifications. On a copper plate, 30% less inflow raises the
-storage need by at most 30 TWh, and no unserved energy arises. First, hydropower itself is a large part
-of the seasonal buffer. It is comparable to the total storage needs reported for fully renewable
+secondary,<sup>5</sup> with two qualifications. First, hydropower itself is a large part of the
+seasonal buffer. It is comparable to the total storage needs reported for fully renewable
 systems.<sup>5</sup> How inflows, reservoirs and turbines are modeled therefore shapes such
 results. Second, in a real grid, water can run short behind transfer limits in long cold winters,
-if inflow falls well below the observed range. Storage, transmission and hydropower should be
-planned together. Transmission toward the Nordic and Alpine reservoirs protects against both wind
-lulls and dry years.
-
-For adequacy assessments, the larger blind spot is perfect foresight.<sup>6</sup> If operators plan
-three days ahead and value the remaining water well, the hidden risk is small, except in a winter
-like 1962/63. With one day of foresight, it is large. A week is not automatically better than three
-days. Future systems add large hydrogen stores, and myopic hydrogen operation roughly doubles the
-effect. Operating rules for hydrogen storage do not yet exist in practice. Assessments that assume
-perfect foresight for hydrogen may therefore understate risk even more than for hydropower. Good
-water values must depend on the storage level, as in the stochastic dynamic programming that
-ENTSO-E uses for the Nordic flow-based domains.<sup>6</sup> Like earlier studies of
-costs,<sup>11,12</sup> we find that longer horizons remove most of the supply effect, though not all
-of the cost.
+if inflow falls well below the observed range. Transmission toward the Nordic and Alpine reservoirs
+protects against both wind lulls and dry years.
 
 Our model results have limits. They cover one system (2040), six winters and a zonal grid with net
-transfer capacities. A flow-based or nodal grid could shift where shortfalls occur. The ERA5
-inflows are compressed to the year-to-year variability of the TYNDP 2024 inflows. This weakens
-single extremes: the Alpine drought of 2022 appears as −10% instead of the observed −18.5%, and the
-Iberian drought of 2021–2023 is too weak. The stress test cuts all inflows evenly, whereas real
-droughts are regional. Reservoir rule curves are soft limits with a penalty of 5,000 EUR/MWh, which
-over several weeks act almost as hard limits. The water values come from a reference run that knows
-wind, solar and load. The storage-need calculation has no power or grid limits. It assumes full
-reservoirs at the start of each event, so it misses a dry summer before the winter. The dispatch
-runs start from the median observed filling; a low start was tested only for 1996/97, where it made
-no difference.
+transfer capacities. A flow-based or nodal grid could shift where shortfalls occur. The rolling
+horizon is a simple operator. Real operators update forecasts and water values during the winter.
+Our one-day horizon is therefore a lower bound on foresight, and the three-day horizon with water
+values is closer to practice. The water values come from a reference run that knows wind, solar and
+load. The ERA5 inflows are compressed to the year-to-year variability of the TYNDP 2024 inflows.
+This weakens single extremes: the Alpine drought of 2022 appears as −10% instead of the observed
+−18.5%. The stress test cuts all inflows evenly, whereas real droughts are regional. Reservoir rule
+curves are soft limits with a penalty of 5,000 EUR/MWh. The storage-need calculation has no power
+or grid limits and assumes full reservoirs at the start of each event.
 
-Three extensions follow. A dispatch over all 80 weather years with weather-consistent inflows would
-show whether winters such as 1962/63 are the only ones where operation matters. Regional drought
-scenarios, such as a dry Alpine and Iberian year with a wet Scandinavia, would test the role of
-location directly. And water-value curves that depend on the storage level, for hydropower and for
-hydrogen, would show how much of the operating risk good rules can remove.
+Three extensions follow. A dispatch over all 81 weather years would show how often operation
+matters. Water-value curves that depend on the storage level, for hydropower and for hydrogen,
+would show how much of the operating risk good rules can remove. And regional drought scenarios,
+such as a dry Alpine and Iberian year with a wet Scandinavia, would test the role of location.
 
 ## Methods
 
@@ -487,14 +495,7 @@ need in the worst year against inflow scaled to 0.7–1.0 of normal, and without
 circles); dashed line: energy stored in reservoirs and pumped storage. Sequent-peak algorithm
 without storage losses.
 
-**Figure 3. Within the observed range of droughts, unserved energy hardly responds to inflow.**
-(A) Change in unserved energy against normal inflow and (B) loss-of-load hours in the zonal 2040
-system against the inflow factor on the climatological mean, for six winters. Black: winters with
-long or late cold. Grey area: observed range of inflow deficits. Runs without reservoir rule
-curves differ by at most 4 GWh and are not shown. On a copper plate, no winter has unserved
-energy at any inflow factor.
-
-**Figure 4. Myopic reservoir operation raises unserved energy, most of all with a one-day
+**Figure 3. Myopic reservoir operation raises unserved energy, most of all with a one-day
 horizon.** (A) Change in unserved energy against perfect foresight per winter, for rolling
 horizons with only hydropower myopic (blue) and with all stores myopic (orange); darker colors
 mark shorter horizons. The 168 + 168 h horizon with only hydropower myopic was run for 1962/63
@@ -503,9 +504,30 @@ storage in 1962/63 with perfect foresight (black) and rolling horizons (colors a
 24 + 24 h runs with only hydropower and with all stores myopic nearly coincide in (B). Vertical
 lines: 1 December and 1 February.
 
+**Figure 4. Within the observed range of droughts, unserved energy hardly responds to inflow.**
+(A) Change in unserved energy against normal inflow and (B) loss-of-load hours in the zonal 2040
+system against the inflow factor on the climatological mean, for six winters. Black: winters with
+long or late cold. Grey area: observed range of inflow deficits. Runs without reservoir rule
+curves differ by at most 4 GWh and are not shown. On a copper plate, no winter has unserved
+energy at any inflow factor.
+
 ## Tables
 
-**Table 1. Unserved energy in the zonal 2040 system under reduced inflow.** Unserved energy in GWh
+**Table 1. Additional unserved energy with rolling-horizon reservoir operation.** Unserved energy
+with perfect foresight (PF) in GWh (loss-of-load hours), and the increase over PF in GWh (percent)
+for horizons of kept plus look-ahead hours. All runs use the winter's own inflow; "hydro" means
+only hydropower is myopic, "all" means all stores are myopic.
+
+| Winter | PF | 72 + 72 h, hydro | 24 + 24 h, hydro | 168 + 168 h, hydro | 24 + 24 h, all | 168 + 168 h, all |
+|---|---|---|---|---|---|---|
+| 1958/59 | 2,511 (351) | +15 (+1%) | +609 (+24%) | – | +1,340 (+53%) | +25 (+1%) |
+| 1962/63 | 2,790 (467) | +546 (+20%) | +4,665 (+167%) | +999 (+36%) | +9,181 (+329%) | +3,778 (+135%) |
+| 1963/64 | 505 (94) | 0 (0%) | +129 (+26%) | – | +205 (+41%) | 0 (0%) |
+| 1965/66 | 3,575 (181) | +13 (0%) | +182 (+5%) | +671 (+19%) | +190 (+5%) | +629 (+18%) |
+| 1984/85 | 2,487 (354) | +83 (+3%) | +954 (+38%) | – | +1,607 (+65%) | +58 (+2%) |
+| 1996/97 | 1,907 (220) | +27 (+1%) | +1,073 (+56%) | – | +2,176 (+114%) | +1 (0%) |
+
+**Table 2. Unserved energy in the zonal 2040 system under reduced inflow.** Unserved energy in GWh
 (loss-of-load hours in h, hours with more than 1 MW unserved), starting from the observed median
 filling. Inflow factors apply to the climatological mean of 571 TWh per year.
 
@@ -519,20 +541,6 @@ filling. Inflow factors apply to the climatological mean of 571 TWh per year.
 | 1996/97 | 1,914 (218) | 1,990 (223)<sup>a</sup> | 2,065 (224) | 1,907 (220) | 2,063 (224) | 0 (0) |
 
 <sup>a</sup> Interpolated between factors 0.9 and 0.8 (1,962 and 2,016 GWh).
-
-**Table 2. Additional unserved energy with rolling-horizon reservoir operation.** Unserved energy
-with perfect foresight (PF) in GWh (loss-of-load hours), and the increase over PF in GWh (percent)
-for horizons of kept plus look-ahead hours. All runs use the winter's own inflow; "hydro" means
-only hydropower is myopic, "all" means all stores are myopic.
-
-| Winter | PF | 72 + 72 h, hydro | 24 + 24 h, hydro | 168 + 168 h, hydro | 24 + 24 h, all | 168 + 168 h, all |
-|---|---|---|---|---|---|---|
-| 1958/59 | 2,511 (351) | +15 (+1%) | +609 (+24%) | – | +1,340 (+53%) | +25 (+1%) |
-| 1962/63 | 2,790 (467) | +546 (+20%) | +4,665 (+167%) | +999 (+36%) | +9,181 (+329%) | +3,778 (+135%) |
-| 1963/64 | 505 (94) | 0 (0%) | +129 (+26%) | – | +205 (+41%) | 0 (0%) |
-| 1965/66 | 3,575 (181) | +13 (0%) | +182 (+5%) | +671 (+19%) | +190 (+5%) | +629 (+18%) |
-| 1984/85 | 2,487 (354) | +83 (+3%) | +954 (+38%) | – | +1,607 (+65%) | +58 (+2%) |
-| 1996/97 | 1,907 (220) | +27 (+1%) | +1,073 (+56%) | – | +2,176 (+114%) | +1 (0%) |
 
 ## References
 
@@ -584,28 +592,50 @@ only hydropower is myopic, "all" means all stores are myopic.
     Python Package for Calculating Renewable Power Potentials and Time Series. J. Open Source
     Softw. 6, 3294. 10.21105/joss.03294.
 20. [TYNDP 2024 hydro inflow data (PECD): reference to be added.]
+21. Grochowicz, A., Bloomfield, H.C., and Victoria, M. (2026). Resilience metrics to guide back-up
+    investments in the power system during extreme weather. Nat. Sustain. 9, 1534–1545.
+    10.1038/s41893-026-01897-6.
 
 ## Notes for the co-authors (remove before submission)
 
+- **Storyline (third draft):** the paper now tests the perfect-foresight assumption of adequacy
+  studies, with hydropower as the case and hydrogen as the outlook. Observed data and the storage
+  need show why the operation of hydropower matters; the dispatch results show how much. The
+  inflow stress test (F1) is now the comparison case at the end of the results.
+- **Dispatch numbers are preliminary.** Tables 1 and 2 and Figures 3 and 4 come from the runs of
+  23 November 2026 on the model state before the dispatch audit fixes. On the current model
+  (Open-TYNDP research branch `research/tyndp-20261111-hydro`, TYNDP 2026-11-11 data package),
+  unserved energy in 2040 T10 1962/63 with perfect foresight is 1,155 GWh, and almost none of it
+  is in Great Britain any more. The grid explanation in the F1 section may change. A campaign of
+  12 winters, 2040 and 2050, perfect foresight, 24/72/168 h horizons and inflow factors is being
+  set up; a second round with all 81 winters follows once the plant availability (Teil A) is fixed.
+- **Novelty check (14 December 2026):** Grochowicz et al. 2026 (ref. 21) assume perfect foresight
+  and justify it with water values (they cite Brown, Neumann and Riepin 2025, Energy Econ. 147,
+  108483). Gonzato, Bruninx and Delarue 2023 (Sustain. Energy Grids Netw. 34, 101005) show that the
+  operation of short-term storage changes adequacy indicators. Both Elsevier papers still have to
+  be read in full and added to Zotero (ScienceDirect captcha); the introduction has a placeholder
+  for Gonzato. Schmidt, Roth and Schill and Schmidt's paper on limited foresight exist only as
+  preprints and are not cited. No published study found so far quantifies unserved energy under
+  limited foresight for seasonal hydro and hydrogen storage in Europe.
+- **Title:** alternatives are "Water values from a normal year fail in Europe's worst energy
+  droughts" (if the dual-value result holds on the new model) or the earlier "Reservoir operation
+  sets the risk of hydropower in European energy droughts".
 - **Length and style:** Joule's typical research article has about 4,000 words of text, 3–5
   figures and 30 references; summary at most 150 words, context & scale at most 300 words, US
   spelling, numbered references, methods after the discussion (article-type page checked 14
-  December 2026; it does not say whether methods count). The second draft uses short sentences
-  and moves detail to tables and the supplement. Candidates for the supplement if needed: the
-  dual-value test and the cost paragraph of the rolling-horizon section.
+  December 2026; it does not say whether methods count). Short sentences, details in tables and
+  the supplement.
 - **Figures:** drawn by `figures_paper.py` into `figures/paper/` (Cell format, 17.4 cm wide,
-  Arial); still to check by the co-authors.
-- **References 8, 16, 17, 18 and 20** are placeholders: TYNDP 2026 data package, Open-TYNDP,
-  MOSEK, HydroBASINS and TYNDP 2024 inflows (PECD) still have to be added from the original
-  sources (HydroBASINS is not in Zotero).
+  Arial). Figure 3 is now the rolling-horizon figure and Figure 4 the inflow figure. A conceptual
+  figure (perfect foresight against a rolling horizon with water values) and the graphical
+  abstract are still missing.
+- **References 8, 16, 17, 18 and 20** are placeholders: TYNDP 2026 data package (now the
+  2026-11-11 package), Open-TYNDP, MOSEK, HydroBASINS and TYNDP 2024 inflows (PECD) still have to
+  be added from the original sources (HydroBASINS is not in Zotero).
 - **Residual-load data set and the 2040 event catalog** are cited as unpublished data; decide
   whether to cite a companion paper.
 - **Left out on purpose:** the weather-consistent inflows for the storage need (E9 in
   `docs/f2_sequent_peak.md`) were computed before the variability compression and stay out until
   rerun; the 1996/97 split "72% from water values" does not hold for 1962/63 and is dropped.
-- **Before saying that the effect of limited foresight on unserved energy has not been
-  quantified**, check the works listed in `docs/literatur_abgleich.md` (Gonzato, Bruninx and
-  Delarue; Schmidt, Roth and Schill in its published version; Grochowicz et al.). The draft
-  currently avoids this claim.
 - **Winter 2025/26** (one long event from 4 January 2026, hydro share 17.0% with it) stays out of
   the main period until the Irish data gap of February 2026 is closed.
