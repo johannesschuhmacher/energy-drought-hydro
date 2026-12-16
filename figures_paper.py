@@ -6,10 +6,10 @@ plus 600-dpi PNG. Output: figures/paper/figure<n>.{pdf,png}.
 Inputs are result tables only:
   Figure 1  results/europe_daily.csv, results/reservoir_weekly.csv   (analysis.py)
   Figure 2  results/f2_europe_islands.csv                             (sequent_peak.py)
-  Figure 3, 4  results/dispatch_runs.csv, results/dispatch_levels_1962.csv: copies of
-            runs.csv and levels.csv (1962/63 columns) from eval_hpc.py in open-tyndp-research,
-            branch johannes/hydro-drought-800058, results/hydro_drought_hpc/eval/ and
-            eval/extra_20261130/ (taken 14.12.2026).
+  Figure 3, 4  results/dispatch_runs_2040.csv, results/dispatch_levels_2040.csv: runs.csv and
+            levels.csv (pf, myopic runs of the plotted winters) of the 2040 campaign of
+            14.12.2026, from eval_dispatch.py in D:/js2644/projekte/dunkelflauten-paper/
+            hydro_neurechnung_2026-12-14/skripte (open-tyndp-research research/tyndp-20261111-hydro).
 """
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
@@ -29,15 +29,17 @@ RC = {"font.family": "Arial", "font.size": 7, "axes.labelsize": 7, "xtick.labels
 GRID = dict(axis="y", lw=0.3, color="#d9d8d4")
 NONE = "#8a8985"                     # "without hydropower": neutral grey
 YEARS = {2030: "#84b9f3", 2040: "#338ced", 2050: "#0f4a96"}   # ordinal blue ramp
-WINTERS = [1958, 1962, 1963, 1965, 1984, 1996]
+WINTERS = [1955, 1958, 1962, 1963, 1965, 1976, 1983, 1984, 1986, 1996, 2005, 2021]
 LONG_COLD = [1962, 1965, 1984]       # winters with long or late cold (text, F1 section)
-# rolling-horizon cases: (run suffix, label, colour); blue = only hydropower myopic,
+WATER_WINTER = 1976                  # winter of Figure 3B (Nordic reservoirs)
+# rolling-horizon cases: (run name, label, colour); blue = only hydropower myopic,
 # orange = all stores myopic, darker = shorter horizon
-CASES = [("day_values_iso", "24 + 24 h, hydropower myopic", "#0f4a96"),
-         ("h72_values_iso", "72 + 72 h, hydropower myopic", "#338ced"),
-         ("week_values_iso", "168 + 168 h, hydropower myopic", "#84b9f3"),
-         ("day_values", "24 + 24 h, all stores myopic", "#b8500f"),
-         ("week_values", "168 + 168 h, all stores myopic", "#f59a62")]
+CASES = [("day_iso", "24 + 24 h, hydropower myopic", "#0f4a96"),
+         ("h72_iso", "72 + 72 h, hydropower myopic", "#338ced"),
+         ("week_iso", "168 + 168 h, hydropower myopic", "#84b9f3"),
+         ("day", "24 + 24 h, all stores myopic", "#b8500f"),
+         ("h72", "72 + 72 h, all stores myopic", "#f07a2e"),
+         ("week", "168 + 168 h, all stores myopic", "#f8b98f")]
 PF = "#191919"
 
 
@@ -180,41 +182,38 @@ def figure2():
 
 
 def figure3():
-    r = pd.read_csv(RES / "dispatch_runs.csv", index_col=0)
-    lv = pd.read_csv(RES / "dispatch_levels_1962.csv", header=[0, 1], index_col=0,
+    r = pd.read_csv(RES / "dispatch_runs_2040.csv", index_col=0)
+    lv = pd.read_csv(RES / "dispatch_levels_2040.csv", header=[0, 1], index_col=0,
                      parse_dates=True)
     fig = plt.figure(figsize=(WIDTH, 118 * MM))
     gs = fig.add_gridspec(2, 2, height_ratios=[1, 0.95], hspace=0.42, wspace=0.25)
     a = fig.add_subplot(gs[0, :])
     b, c = fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])
 
-    top, bw = 180, 0.16
+    top, bw = 4000, 0.135
     for i, y in enumerate(WINTERS):
-        pf = r.ens_gwh[f"r6_{y}_pf"]
+        pf = r.ens_gwh[f"pf_{y}"]
         for k, (case, lab, col) in enumerate(CASES):
-            key = f"r6_{y}_{case}"
-            if key not in r.index:
-                continue
-            v = 100 * (r.ens_gwh[key] / pf - 1)
-            xb = i + (k - 2) * bw
-            a.bar(xb, min(v, top), bw * 0.88, color=col, label=lab if i == 1 else None)
+            v = r.ens_gwh[f"{case}_{y}"] - pf
+            xb = i + (k - 2.5) * bw
+            a.bar(xb, min(v, top), bw * 0.88, color=col, label=lab if i == 0 else None)
             if v > top:
-                a.text(xb, top + 2, f"+{v:.0f}%", ha="center", va="bottom", color=INK2,
+                a.text(xb, top + 40, f"+{v:,.0f}", ha="center", va="bottom", color=INK2,
                        fontsize=6)
     a.axhline(0, color=INK2, lw=0.5)
     a.set_xticks(range(len(WINTERS)), [winter_label(y) for y in WINTERS])
     a.tick_params(axis="x", length=0)
-    a.set_ylim(-5, top + 15)
-    a.set_ylabel("Change in unserved energy\nvs. perfect foresight (%)")
+    a.set_ylim(-150, top + 350)
+    a.set_ylabel("Additional unserved energy\nvs. perfect foresight (GWh)")
     a.grid(**GRID)
     a.legend(frameon=False, ncol=2, loc="upper right")
 
-    water_cases = [("pf", "Perfect foresight", PF)] + [CASES[k] for k in (0, 1, 2, 3)]
-    h2_cases = [("pf", "Perfect foresight", PF)] + [CASES[k] for k in (3, 4)]
-    for ax, cases, var, ylab in [(b, water_cases, "water", "Hydropower reservoirs (TWh)"),
-                                 (c, h2_cases, "h2", "Hydrogen storage (TWh)")]:
-        for case, lab, col in cases:
-            s = lv[(f"r6_1962_{case}", var)]
+    for ax, winter, cases, var, ylab in [
+            (b, WATER_WINTER, [CASES[k] for k in (0, 1, 2)], "nordic",
+             "Nordic hydropower reservoirs (TWh)"),
+            (c, 1962, [CASES[k] for k in (3, 4, 5)], "h2", "Hydrogen storage (TWh)")]:
+        for case, lab, col in [("pf", "Perfect foresight", PF)] + cases:
+            s = lv[(f"{case}_{winter}", var)]
             ax.plot(s.index, s.values, color=col, lw=1.2 if case == "pf" else 0.9,
                     label=lab, zorder=3 if case == "pf" else 2)
         ax.set_ylabel(ylab)
@@ -222,7 +221,7 @@ def figure3():
         ax.grid(**GRID)
         ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[6, 8, 10, 12, 2, 4]))
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
-        ax.set_xlabel("Weather year 1962/63")
+        ax.set_xlabel(f"Weather year {winter_label(winter)}")
         for day in ("2025-12-01", "2026-02-01"):
             ax.axvline(pd.Timestamp(day), color="0.8", lw=0.5, zorder=0)
     b.legend(handles=b.get_lines()[:1], frameon=False, loc="upper right")
@@ -234,39 +233,37 @@ def figure3():
 
 
 def figure4():
-    r = pd.read_csv(RES / "dispatch_runs.csv", index_col=0)
+    r = pd.read_csv(RES / "dispatch_runs_2040.csv", index_col=0)
     fig, (a, b) = plt.subplots(1, 2, figsize=(WIDTH, 62 * MM))
-    markers = dict(zip(WINTERS, ["o", "s", "D", "^", "v", "P"]))
-    ends_a, ends_b = {}, {}
-    for y in WINTERS:
-        fs = [f for f in (1.0, 0.9, 0.85, 0.8, 0.7) if f"r2_{y}_clim{f}" in r.index]
-        ens = [r.ens_gwh[f"r2_{y}_clim{f}"] for f in fs]
-        rel = [100 * (e / ens[0] - 1) for e in ens]
-        lole = [r.lole_h[f"r2_{y}_clim{f}"] for f in fs]
-        col = PF if y in LONG_COLD else "#a9a8a3"
-        for ax, v in [(a, rel), (b, lole)]:
-            ax.plot(fs, v, "-", marker=markers[y], color=col, lw=1.0, ms=3.5, mew=0,
-                    zorder=3 if y in LONG_COLD else 2)
-        ends_a[y], ends_b[y] = rel[-1], lole[-1]
-    for ax, ends, gap in [(a, ends_a, 4.5), (b, ends_b, 60)]:
-        ys = list(ends)
-        for y, p in zip(ys, spread([ends[y] for y in ys], gap)):
-            ax.text(0.69, p, winter_label(y), va="center", ha="left",
-                    color=PF if y in LONG_COLD else INK2)
+    fs = [1.0, 0.85, 0.7]
+    for y in sorted(WINTERS, key=lambda y: y in LONG_COLD):
+        ens = [r.ens_gwh[f"clim{f}_{y}"] for f in fs]
+        add = [e - ens[0] for e in ens]
+        lole = [r.lole_h[f"clim{f}_{y}"] for f in fs]
+        bold = y in LONG_COLD
+        for ax, v in [(a, add), (b, lole)]:
+            ax.plot(fs, v, "-o", color=PF if bold else "#b4b3ae", lw=1.1 if bold else 0.8,
+                    ms=3 if bold else 2, mew=0, zorder=3 if bold else 2,
+                    label=None if bold else ("Other winters" if y == WINTERS[0] else None))
+            if bold:
+                nudge = {1965: 25, 1984: -25}.get(y, 0) if ax is b else 0
+                ax.text(0.69, v[-1] + nudge, winter_label(y), va="center", ha="left", color=PF)
+    for ax in (a, b):
         ax.axvspan(1.0, 0.85, color="0.93", lw=0, zorder=0)
-        ax.set_xlim(1.01, 0.64)
-        ax.set_xticks([1.0, 0.9, 0.85, 0.8, 0.7], ["1.0", "0.9", "0.85", "0.8", "0.7"])
+        ax.set_xlim(1.01, 0.62)
+        ax.set_xticks(fs, ["1.0", "0.85", "0.7"])
         ax.set_xlabel("Inflow (factor on the climatological mean)")
         ax.grid(**GRID)
     a.text(0.925, 1.0, "Observed range\nof inflow deficits", transform=a.get_xaxis_transform(),
            ha="center", va="top", color=INK2)
-    a.set_ylabel("Change in unserved energy\nvs. normal inflow (%)")
+    a.set_ylabel("Additional unserved energy\nvs. normal inflow (GWh)")
     b.set_ylabel("Loss-of-load hours (h)")
-    a.set_ylim(-3, 72)
-    b.set_ylim(0, 1000)
+    a.set_ylim(-30, None)
+    b.set_ylim(0, None)
+    a.legend(frameon=False, loc="center left")
     panel(a, "A", -40)
     panel(b, "B", -30)
-    fig.subplots_adjust(left=0.09, right=0.97, bottom=0.17, top=0.93, wspace=0.3)
+    fig.subplots_adjust(left=0.09, right=0.96, bottom=0.17, top=0.93, wspace=0.32)
     save(fig, 4)
 
 
